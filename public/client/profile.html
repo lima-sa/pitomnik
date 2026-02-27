@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Профиль клиента</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/client/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/client/profile" class="nav-link">Профиль</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/client/requests" class="nav-link">Мои заявки</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/client/animals" class="nav-link">Мои животные</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-link">Выход</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container" style="padding-top: 20px;">
+        <h1>Профиль клиента</h1>
+        <div id="alert-container"></div>
+        
+        <div class="card profile-section">
+            <h2 class="profile-heading">Личные данные</h2>
+            
+            <form id="profile-form">
+                <div class="form-group">
+                    <label for="fullName">ФИО:</label>
+                    <input type="text" class="form-control" id="fullName" name="fullName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login">Логин:</label>
+                    <input type="text" class="form-control" id="login" name="login" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" class="form-control" id="email" name="email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="address">Адрес:</label>
+                    <input type="text" class="form-control" id="address" name="address" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Телефон:</label>
+                    <input type="tel" class="form-control" id="phone" name="phone">
+                </div>
+                
+                <div style="margin-top: 20px; margin-bottom: 20px;">
+                    <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="card profile-section">
+            <h2 class="profile-heading">Изменение пароля</h2>
+            
+            <form id="password-form">
+                <div class="form-group">
+                    <label for="newPassword">Новый пароль:</label>
+                    <input type="password" class="form-control" id="newPassword" name="newPassword" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword">Подтверждение пароля:</label>
+                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary">Изменить пароль</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем авторизацию
+            checkAuth('клиент');
+            
+            const profileForm = document.getElementById('profile-form');
+            const passwordForm = document.getElementById('password-form');
+            const alertContainer = document.getElementById('alert-container');
+            
+            // Загружаем данные профиля
+            loadProfile();
+            
+            // Функция для загрузки данных профиля
+            function loadProfile() {
+                apiRequest(
+                    '/api/client/profile',
+                    'GET',
+                    null,
+                    (data) => {
+                        // Заполняем форму данными профиля
+                        document.getElementById('fullName').value = data.fullName || '';
+                        document.getElementById('login').value = data.login || '';
+                        document.getElementById('email').value = data.email || '';
+                        document.getElementById('address').value = data.address || '';
+                        document.getElementById('phone').value = data.phone || '';
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки профиля:', error);
+                        showError('Не удалось загрузить данные профиля');
+                    }
+                );
+            }
+            
+            // Обработчик отправки формы профиля
+            profileForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const fullName = document.getElementById('fullName').value;
+                const email = document.getElementById('email').value;
+                const address = document.getElementById('address').value;
+                const phone = document.getElementById('phone').value;
+                
+                // Проверяем обязательные поля
+                if (!fullName || !address) {
+                    showError('Необходимо заполнить все обязательные поля');
+                    return;
+                }
+                
+                // Отправляем запрос на обновление профиля
+                apiRequest(
+                    '/api/client/profile',
+                    'PUT',
+                    {
+                        fullName,
+                        email,
+                        address,
+                        phone
+                    },
+                    (data) => {
+                        showSuccess('Профиль успешно обновлен');
+                        
+                        // Обновляем данные пользователя в localStorage
+                        const user = JSON.parse(localStorage.getItem('user'));
+                        if (user) {
+                            user.fullName = fullName;
+                            localStorage.setItem('user', JSON.stringify(user));
+                        }
+                    },
+                    (error) => {
+                        console.error('Ошибка обновления профиля:', error);
+                        showError('Не удалось обновить данные профиля');
+                    }
+                );
+            });
+            
+            // Обработчик отправки формы изменения пароля
+            passwordForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                // Проверяем, что пароли совпадают
+                if (newPassword !== confirmPassword) {
+                    showError('Пароли не совпадают');
+                    return;
+                }
+                
+                // Проверяем минимальную длину пароля
+                if (newPassword.length < 6) {
+                    showError('Пароль должен содержать не менее 6 символов');
+                    return;
+                }
+                
+                // Отправляем запрос на обновление пароля
+                apiRequest(
+                    '/api/client/profile',
+                    'PUT',
+                    {
+                        password: newPassword
+                    },
+                    (data) => {
+                        showSuccess('Пароль успешно изменен');
+                        
+                        // Очищаем поля формы
+                        document.getElementById('newPassword').value = '';
+                        document.getElementById('confirmPassword').value = '';
+                    },
+                    (error) => {
+                        console.error('Ошибка изменения пароля:', error);
+                        showError('Не удалось изменить пароль');
+                    }
+                );
+            });
+            
+            // Обработчик нажатия на ссылку выхода
+            document.getElementById('logout-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+        });
+    </script>
+</body>
+</html>

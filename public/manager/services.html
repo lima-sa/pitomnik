@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Управление услугами</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/manager/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/manager/services" class="nav-link">Услуги</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-btn">Выйти</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        <div id="alert-container"></div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Управление услугами</h2>
+                        <button id="add-service-btn" class="btn btn-success">Добавить услугу</button>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-striped" id="services-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Название</th>
+                                    <th>Описание</th>
+                                    <th>Цена</th>
+                                    <th>Статус</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="6">Загрузка данных...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Модальное окно для добавления услуги -->
+    <div class="modal" id="add-service-modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">Добавление новой услуги</h3>
+                    <button class="close-btn" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="add-service-form">
+                        <div class="form-group">
+                            <label for="service-title">Название услуги*</label>
+                            <input type="text" id="service-title" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="service-description">Описание услуги*</label>
+                            <textarea id="service-description" class="form-control" rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="service-price">Цена (руб.)*</label>
+                            <input type="number" id="service-price" class="form-control" min="0" step="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="service-active" checked>
+                                <span class="checkbox-label">Активна</span>
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-dismiss="modal">Отмена</button>
+                    <button id="save-service-btn" class="btn btn-primary">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для редактирования услуги -->
+    <div class="modal" id="edit-service-modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">Редактирование услуги</h3>
+                    <button class="close-btn" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="edit-service-form">
+                        <input type="hidden" id="edit-service-id">
+                        <div class="form-group">
+                            <label for="edit-service-title">Название услуги*</label>
+                            <input type="text" id="edit-service-title" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-service-description">Описание услуги*</label>
+                            <textarea id="edit-service-description" class="form-control" rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-service-price">Цена (руб.)*</label>
+                            <input type="number" id="edit-service-price" class="form-control" min="0" step="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="edit-service-active">
+                                <span class="checkbox-label">Активна</span>
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-dismiss="modal">Отмена</button>
+                    <button id="update-service-btn" class="btn btn-primary">Обновить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для удаления услуги -->
+    <div class="modal" id="delete-service-modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">Удаление услуги</h3>
+                    <button class="close-btn" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p>Вы уверены, что хотите удалить услугу "<span id="delete-service-name"></span>"?</p>
+                    <p class="text-danger">Это действие нельзя отменить.</p>
+                    <input type="hidden" id="delete-service-id">
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-dismiss="modal">Отмена</button>
+                    <button id="confirm-delete-service-btn" class="btn btn-danger">Удалить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Питомник для животных. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/manager.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем аутентификацию пользователя
+            checkAuth('менеджер');
+            
+            // Загружаем список услуг
+            loadServices();
+            
+            // Настраиваем кнопку выхода
+            document.getElementById('logout-btn').addEventListener('click', logout);
+            
+            // Настраиваем кнопку добавления услуги
+            document.getElementById('add-service-btn').addEventListener('click', function() {
+                showModal('add-service-modal');
+            });
+            
+            // Настраиваем кнопку сохранения новой услуги
+            document.getElementById('save-service-btn').addEventListener('click', createService);
+            
+            // Настраиваем кнопку обновления услуги
+            document.getElementById('update-service-btn').addEventListener('click', updateService);
+            
+            // Настраиваем кнопку подтверждения удаления услуги
+            document.getElementById('confirm-delete-service-btn').addEventListener('click', deleteService);
+        });
+    </script>
+</body>
+</html>

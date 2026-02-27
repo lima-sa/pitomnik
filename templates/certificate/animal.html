@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сертификат на животное</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 20px;
+        }
+        .certificate {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            border: 10px solid #4caf50;
+            padding: 40px;
+            box-sizing: border-box;
+            position: relative;
+            color: #333;
+        }
+        .certificate:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            border: 2px solid #4caf50;
+            margin: 10px;
+            pointer-events: none;
+        }
+        .certificate-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .certificate-title {
+            font-size: 36px;
+            color: #4caf50;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+        .certificate-subtitle {
+            font-size: 24px;
+            color: #ff9800;
+            margin-bottom: 20px;
+        }
+        .certificate-number {
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .certificate-body {
+            margin-bottom: 30px;
+        }
+        .animal-info {
+            margin-bottom: 30px;
+        }
+        .animal-info h2 {
+            color: #4caf50;
+            border-bottom: 1px solid #4caf50;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        .info-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        .info-label {
+            flex: 0 0 200px;
+            font-weight: bold;
+        }
+        .info-value {
+            flex: 1;
+        }
+        .ancestry {
+            margin-bottom: 30px;
+        }
+        .ancestry h2 {
+            color: #4caf50;
+            border-bottom: 1px solid #4caf50;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        .ancestry ul {
+            padding-left: 20px;
+        }
+        .exhibitions {
+            margin-bottom: 30px;
+        }
+        .exhibitions h2 {
+            color: #4caf50;
+            border-bottom: 1px solid #4caf50;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        .exhibitions ul {
+            padding-left: 20px;
+        }
+        .exhibition-item {
+            margin-bottom: 10px;
+        }
+        .exhibition-awards {
+            margin-top: 5px;
+            font-style: italic;
+        }
+        .certificate-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ccc;
+        }
+        .signature-box {
+            text-align: center;
+            flex: 0 0 45%;
+        }
+        .signature-line {
+            width: 100%;
+            border-bottom: 1px solid #333;
+            margin-bottom: 5px;
+            height: 30px;
+        }
+        .stamp-placeholder {
+            width: 100px;
+            height: 100px;
+            border: 1px dashed #999;
+            border-radius: 50%;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #999;
+        }
+        .certificate-date {
+            text-align: right;
+            margin-top: 20px;
+            font-style: italic;
+        }
+        @media print {
+            body {
+                background-color: #fff;
+                padding: 0;
+            }
+            .certificate {
+                border: none;
+                padding: 0;
+            }
+            .certificate:before {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="certificate">
+        <div class="certificate-header">
+            <div class="certificate-title">Сертификат</div>
+            <div class="certificate-subtitle">на животное из питомника</div>
+            <div class="certificate-number">№ {{.CertID}}</div>
+        </div>
+        
+        <div class="certificate-body">
+            <div class="animal-info">
+                <h2>Информация о животном</h2>
+                <div class="info-row">
+                    <div class="info-label">Кличка:</div>
+                    <div class="info-value">{{.Animal.Name}}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Порода:</div>
+                    <div class="info-value">{{.Animal.BreedName}}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Возраст:</div>
+                    <div class="info-value">{{.Animal.Age}}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Пол:</div>
+                    <div class="info-value">
+                        {{if eq .Animal.Gender "мужской"}}
+                            Мужской
+                        {{else}}
+                            Женский
+                        {{end}}
+                    </div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Экстерьер:</div>
+                    <div class="info-value">{{.Animal.Appearance}}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Ветеринар:</div>
+                    <div class="info-value">{{.Animal.VetName}}</div>
+                </div>
+                {{if .Animal.OwnerName}}
+                <div class="info-row">
+                    <div class="info-label">Владелец:</div>
+                    <div class="info-value">{{.Animal.OwnerName}}</div>
+                </div>
+                {{end}}
+            </div>
+
+            {{if .Animal.Ancestry}}
+            <div class="ancestry">
+                <h2>Родословная</h2>
+                <div id="ancestry-content">
+                    <!-- This will be filled by JavaScript -->
+                </div>
+            </div>
+            {{end}}
+
+            {{if .Exhibitions}}
+            <div class="exhibitions">
+                <h2>Участие в выставках</h2>
+                <ul>
+                    {{range .Exhibitions}}
+                    <li class="exhibition-item">
+                        <strong>{{.ExhibitionName}}</strong> ({{.Date}})<br>
+                        Место проведения: {{.Location}}
+                        {{if .Awards}}
+                        <div class="exhibition-awards">
+                            Награды: {{range $index, $award := .Awards}}{{if $index}}, {{end}}{{$award}}{{end}}
+                        </div>
+                        {{end}}
+                    </li>
+                    {{end}}
+                </ul>
+            </div>
+            {{end}}
+        </div>
+
+        <div class="certificate-footer">
+            <div class="signature-box">
+                <div class="signature-line"></div>
+                <div>Руководитель питомника</div>
+                <div class="stamp-placeholder">Место для печати</div>
+            </div>
+            <div class="signature-box">
+                <div class="signature-line"></div>
+                <div>Ветеринарный врач</div>
+            </div>
+        </div>
+        
+        <div class="certificate-date">
+            Дата выдачи: {{.Date}}
+        </div>
+    </div>
+
+    <script>
+        // Parse and display ancestry data if available
+        {{if .Animal.Ancestry}}
+        (function() {
+            try {
+                const ancestryData = JSON.parse({{.Animal.Ancestry}});
+                const ancestryContent = document.getElementById('ancestry-content');
+                let html = '<ul>';
+                
+                if (ancestryData.mother) {
+                    html += `<li><strong>Мать:</strong> ${ancestryData.mother.name} (${ancestryData.mother.breed})`;
+                    
+                    if (ancestryData.mother.mother || ancestryData.mother.father) {
+                        html += '<ul>';
+                        
+                        if (ancestryData.mother.mother) {
+                            html += `<li><strong>Бабушка (по матери):</strong> ${ancestryData.mother.mother.name} (${ancestryData.mother.mother.breed})</li>`;
+                        }
+                        
+                        if (ancestryData.mother.father) {
+                            html += `<li><strong>Дедушка (по матери):</strong> ${ancestryData.mother.father.name} (${ancestryData.mother.father.breed})</li>`;
+                        }
+                        
+                        html += '</ul>';
+                    }
+                    
+                    html += '</li>';
+                }
+                
+                if (ancestryData.father) {
+                    html += `<li><strong>Отец:</strong> ${ancestryData.father.name} (${ancestryData.father.breed})`;
+                    
+                    if (ancestryData.father.mother || ancestryData.father.father) {
+                        html += '<ul>';
+                        
+                        if (ancestryData.father.mother) {
+                            html += `<li><strong>Бабушка (по отцу):</strong> ${ancestryData.father.mother.name} (${ancestryData.father.mother.breed})</li>`;
+                        }
+                        
+                        if (ancestryData.father.father) {
+                            html += `<li><strong>Дедушка (по отцу):</strong> ${ancestryData.father.father.name} (${ancestryData.father.father.breed})</li>`;
+                        }
+                        
+                        html += '</ul>';
+                    }
+                    
+                    html += '</li>';
+                }
+                
+                html += '</ul>';
+                ancestryContent.innerHTML = html;
+            } catch (error) {
+                document.getElementById('ancestry-content').innerHTML = 'Ошибка при отображении родословной.';
+                console.error('Error parsing ancestry data:', error);
+            }
+        })();
+        {{end}}
+    </script>
+</body>
+</html>

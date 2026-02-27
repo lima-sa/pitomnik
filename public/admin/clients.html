@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Управление клиентами</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/admin/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/employees" class="nav-link">Сотрудники</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/clients" class="nav-link">Клиенты</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/animals" class="nav-link">Животные</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/breeds" class="nav-link">Породы</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/positions" class="nav-link">Должности</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/requests" class="nav-link">Заявки</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-link">Выход</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container" style="padding-top: 20px;">
+        <h1>Управление клиентами</h1>
+        <div id="alert-container"></div>
+        
+        <div class="toolbar">
+            <div class="search-box">
+                <label for="client-search">Поиск по ФИО:</label>
+                <input type="text" id="client-search" class="form-control">
+                <button id="apply-client-filters-btn" class="btn btn-primary">Найти</button>
+                <button id="reset-client-filters-btn" class="btn btn-secondary">Сбросить</button>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>Список клиентов</h2>
+            <table class="table-striped table-hover" id="clients-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>ФИО</th>
+                        <th>Адрес</th>
+                        <th>Email</th>
+                        <th>Логин</th>
+                        <th>Животных</th>
+                        <th>Заявок</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="8">Загрузка данных...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Модальное окно для просмотра клиента -->
+    <div id="view-client-modal" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title">Информация о клиенте</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-6">
+                        <p><strong>ФИО:</strong> <span id="view-client-name"></span></p>
+                        <p><strong>Адрес:</strong> <span id="view-client-address"></span></p>
+                        <p><strong>Email:</strong> <span id="view-client-email"></span></p>
+                        <p><strong>Логин:</strong> <span id="view-client-login"></span></p>
+                    </div>
+                    <div class="col-6">
+                        <p><strong>Количество животных:</strong> <span id="view-client-animals-count"></span></p>
+                        <p><strong>Количество заявок:</strong> <span id="view-client-requests-count"></span></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary close-modal">Закрыть</button>
+                <button type="button" id="view-client-animals-btn" class="btn btn-primary">Животные клиента</button>
+                <button type="button" id="view-client-requests-btn" class="btn btn-primary">Заявки клиента</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-5 p-4" style="background-color: #f8f9fa;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p>&copy; 2023 Информационная система "Питомник для животных"</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/auth-helper.js"></script>
+    <script src="/js/admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Проверяем и устанавливаем авторизацию автоматически
+            await authHelper.checkToken();
+            
+            // Добавляем информационное сообщение
+            const alertContainer = document.getElementById('alert-container');
+            if (alertContainer) {
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'alert alert-info';
+                infoDiv.innerHTML = `
+                    <strong>Авторизация:</strong> 
+                    <button class="btn btn-sm btn-primary" onclick="authHelper.login().then(() => loadClients())">Войти как администратор</button>
+                `;
+                alertContainer.appendChild(infoDiv);
+            }
+            
+            // Загружаем список клиентов
+            loadClients();
+            
+            // Кнопки фильтрации
+            document.getElementById('apply-client-filters-btn').addEventListener('click', function() {
+                loadClients();
+            });
+            
+            document.getElementById('reset-client-filters-btn').addEventListener('click', function() {
+                document.getElementById('client-search').value = '';
+                loadClients();
+            });
+            
+            // Переменная для хранения данных выбранного клиента
+            let selectedClient = null;
+            
+            // Функция для просмотра информации о клиенте
+            window.viewClient = function(client) {
+                selectedClient = client;
+                
+                document.getElementById('view-client-name').textContent = client.fullName;
+                document.getElementById('view-client-address').textContent = client.address;
+                document.getElementById('view-client-email').textContent = client.email || 'Не указан';
+                document.getElementById('view-client-login').textContent = client.login;
+                document.getElementById('view-client-animals-count').textContent = client.animalsCount || 0;
+                document.getElementById('view-client-requests-count').textContent = client.requestsCount || 0;
+                
+                showModal('view-client-modal');
+            };
+            
+            // Обработчики для кнопок просмотра животных и заявок клиента
+            document.getElementById('view-client-animals-btn').addEventListener('click', function() {
+                if (selectedClient) {
+                    window.location.href = '/admin/animals?client=' + selectedClient.id;
+                }
+            });
+            
+            document.getElementById('view-client-requests-btn').addEventListener('click', function() {
+                if (selectedClient) {
+                    window.location.href = '/admin/requests?client=' + selectedClient.id;
+                }
+            });
+        });
+        
+        // Добавляем функцию для загрузки клиентов с учетом фильтра
+        function loadClients() {
+            const searchQuery = document.getElementById('client-search').value;
+            
+            const queryParams = new URLSearchParams();
+            if (searchQuery) {
+                queryParams.append('query', searchQuery);
+            }
+            
+            const url = `/api/admin/clients${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
+            
+            apiRequest(url, 'GET', null, function(clients) {
+                const clientsTable = document.getElementById('clients-table');
+                
+                const columns = [
+                    { key: 'id', label: 'ID' },
+                    { key: 'fullName', label: 'ФИО' },
+                    { 
+                        key: 'address', 
+                        label: 'Адрес', 
+                        formatter: value => value ? (value.length > 30 ? value.substring(0, 30) + '...' : value) : 'Не указан'
+                    },
+                    { 
+                        key: 'email', 
+                        label: 'Email', 
+                        formatter: value => value || 'Не указан'
+                    },
+                    { key: 'login', label: 'Логин' },
+                    { 
+                        key: 'animalsCount', 
+                        label: 'Животных', 
+                        formatter: value => {
+                            const count = value || 0;
+                            const badgeClass = count > 0 ? 'badge-success' : 'badge-secondary';
+                            return `<span class="badge ${badgeClass}">${count}</span>`;
+                        } 
+                    },
+                    { 
+                        key: 'requestsCount', 
+                        label: 'Заявок', 
+                        formatter: value => {
+                            const count = value || 0;
+                            const badgeClass = count > 0 ? 'badge-info' : 'badge-secondary';
+                            return `<span class="badge ${badgeClass}">${count}</span>`;
+                        } 
+                    }
+                ];
+                
+                const actions = [
+                    {
+                        label: 'Просмотр',
+                        buttonClass: 'btn-primary',
+                        onClick: viewClient
+                    },
+                    {
+                        label: 'Животные',
+                        buttonClass: 'btn-secondary',
+                        onClick: function(client) {
+                            window.location.href = `/admin/animals?client=${client.id}`;
+                        }
+                    },
+                    {
+                        label: 'Заявки',
+                        buttonClass: 'btn-secondary',
+                        onClick: function(client) {
+                            window.location.href = `/admin/requests?client=${client.id}`;
+                        }
+                    }
+                ];
+                
+                createTable(clients, columns, clientsTable, actions);
+            }, function(error) {
+                showError('Ошибка загрузки клиентов: ' + error);
+            });
+        }
+    </script>
+</body>
+</html>

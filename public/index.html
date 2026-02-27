@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .hero-section {
+            background-color: #f5f5f5;
+            padding: 60px 0;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        .hero-section h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #4a4a4a;
+        }
+        
+        .hero-section p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #6a6a6a;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-bottom: 40px;
+        }
+        
+        .feature-card {
+            flex-basis: calc(33.33% - 20px);
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #4a4a4a;
+        }
+        
+        .feature-card p {
+            color: #6a6a6a;
+        }
+        
+        .cta-section {
+            background-color: #e9f5ff;
+            padding: 40px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .cta-section h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #3a3a3a;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .feature-card {
+                flex-basis: 100%;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav" id="nav-links">
+                <!-- Будет заполнено динамически -->
+                <li class="nav-item">
+                    <a href="/about" class="nav-link">О нас</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/services" class="nav-link">Услуги</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="hero-section">
+        <div class="container">
+            <h1>Добро пожаловать в питомник для животных</h1>
+            <p>Мы занимаемся разведением и уходом за различными породами животных. Наша миссия — обеспечить каждому питомцу любящий дом и профессиональный уход.</p>
+            <div class="cta-buttons">
+                <a href="/register" class="btn btn-primary">Зарегистрироваться</a>
+                <a href="/login" class="btn btn-secondary">Войти в систему</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2 class="text-center">Основные направления</h2>
+        <div class="features">
+            <div class="feature-card">
+                <h3>Разведение породистых животных</h3>
+                <p>Мы специализируемся на разведении различных пород кошек, собак и других животных с учетом всех стандартов и требований.</p>
+            </div>
+            
+            <div class="feature-card">
+                <h3>Ветеринарное обслуживание</h3>
+                <p>Наши квалифицированные ветеринары обеспечивают полный медицинский уход, включая регулярные осмотры, вакцинацию и лечение.</p>
+            </div>
+            
+            <div class="feature-card">
+                <h3>Участие в выставках</h3>
+                <p>Организуем участие ваших питомцев в различных выставках и конкурсах, помогаем с подготовкой и оформлением документов.</p>
+            </div>
+        </div>
+        
+        <h2 class="text-center mt-5">Наши услуги</h2>
+        <div id="services-container" class="features">
+            <!-- Здесь будут динамически отображены услуги из базы данных -->
+            <div class="feature-card" id="services-loading">
+                <h3>Загрузка услуг...</h3>
+                <p>Пожалуйста, подождите.</p>
+            </div>
+        </div>
+        
+        <div class="cta-section">
+            <h2>Готовы завести нового питомца?</h2>
+            <p>Зарегистрируйтесь в нашей системе, чтобы просматривать доступных животных и оставлять заявки.</p>
+            <div class="cta-buttons">
+                <a href="/register" class="btn btn-primary">Зарегистрироваться сейчас</a>
+                <a href="/services" class="btn btn-outline">Узнать больше</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Функция для форматирования цены
+        function formatPrice(price) {
+            return new Intl.NumberFormat('ru-RU', {
+                style: 'currency',
+                currency: 'RUB',
+                minimumFractionDigits: 0
+            }).format(price);
+        }
+
+        // Функция для загрузки и отображения услуг
+        function loadServices() {
+            const servicesContainer = document.getElementById('services-container');
+            const loadingElement = document.getElementById('services-loading');
+            
+            // Запрос к API для получения услуг
+            fetch('/api/services')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Ошибка загрузки услуг');
+                    }
+                    return response.json();
+                })
+                .then(services => {
+                    // Удаляем загрузочный элемент
+                    if (loadingElement) {
+                        loadingElement.remove();
+                    }
+                    
+                    // Если услуг нет, показываем сообщение
+                    if (!services || services.length === 0) {
+                        const noServicesElement = document.createElement('div');
+                        noServicesElement.className = 'feature-card';
+                        noServicesElement.innerHTML = `
+                            <h3>Услуги обновляются</h3>
+                            <p>В данный момент список услуг обновляется. Пожалуйста, зайдите позже.</p>
+                        `;
+                        servicesContainer.appendChild(noServicesElement);
+                        return;
+                    }
+                    
+                    // Отображаем только активные услуги
+                    const activeServices = services.filter(service => service.is_active);
+                    
+                    // Создаем карточки для каждой услуги
+                    activeServices.forEach(service => {
+                        const serviceCard = document.createElement('div');
+                        serviceCard.className = 'feature-card';
+                        serviceCard.innerHTML = `
+                            <h3>${service.title}</h3>
+                            <p>${service.description}</p>
+                            <p class="service-price">Стоимость: ${formatPrice(service.price)}</p>
+                        `;
+                        servicesContainer.appendChild(serviceCard);
+                    });
+                })
+                .catch(error => {
+                    console.error('Ошибка при загрузке услуг:', error);
+                    
+                    // В случае ошибки показываем сообщение
+                    if (loadingElement) {
+                        loadingElement.innerHTML = `
+                            <h3>Не удалось загрузить услуги</h3>
+                            <p>Пожалуйста, попробуйте позже или свяжитесь с администратором.</p>
+                        `;
+                    }
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.getElementById('nav-links');
+            
+            // Проверяем, авторизован ли пользователь
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            
+            // Если пользователь авторизован
+            if (token && user) {
+                // Добавляем ссылку на панель управления в зависимости от роли
+                let dashboardLink = '';
+                
+                switch (user.role) {
+                    case 'администратор':
+                        dashboardLink = '/admin/dashboard';
+                        break;
+                    case 'сотрудник':
+                        dashboardLink = '/employee/dashboard';
+                        break;
+                    case 'клиент':
+                        dashboardLink = '/client/dashboard';
+                        break;
+                    case 'менеджер':
+                        dashboardLink = '/manager/dashboard';
+                        break;
+                    default:
+                        dashboardLink = '/';
+                        break;
+                }
+                
+                // Добавляем ссылки в навигацию
+                navLinks.innerHTML = `
+                    <li class="nav-item">
+                        <a href="${dashboardLink}" class="nav-link">Личный кабинет</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/about" class="nav-link">О нас</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/services" class="nav-link">Услуги</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" id="logout-link">Выход</a>
+                    </li>
+                `;
+                
+                // Добавляем обработчик для кнопки выхода
+                document.getElementById('logout-link').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Очищаем данные авторизации
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    
+                    // Перенаправляем на главную страницу
+                    window.location.href = '/';
+                });
+            } else {
+                // Если пользователь не авторизован, показываем ссылки на вход и регистрацию
+                navLinks.innerHTML = `
+                    <li class="nav-item">
+                        <a href="/about" class="nav-link">О нас</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/services" class="nav-link">Услуги</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/login" class="nav-link">Вход</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/register" class="nav-link">Регистрация</a>
+                    </li>
+                `;
+            }
+            
+            // Загружаем услуги на главной странице
+            loadServices();
+        });
+    </script>
+    <style>
+        .service-price {
+            font-weight: bold;
+            color: #4caf50;
+            margin-top: 10px;
+        }
+        .mt-5 {
+            margin-top: 50px;
+        }
+    </style>
+</body>
+</html>

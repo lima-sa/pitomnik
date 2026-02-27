@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель сотрудника - Питомник для животных</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <h1>Питомник для животных</h1>
+            <ul class="nav">
+                <li class="nav-item"><a href="/" class="nav-link">Главная</a></li>
+                <li class="nav-item"><a href="/employee/dashboard" class="nav-link">Панель сотрудника</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" id="logout-btn">Выйти</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="container mt-4">
+        <div id="alert-container"></div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h2 class="card-title">Закрепленные животные</h2>
+                        <button id="add-animal-btn" class="btn btn-primary">Добавить животное</button>
+                    </div>
+                    <div class="card-body">
+                        <table id="assigned-animals-table" class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Кличка</th>
+                                    <th>Порода</th>
+                                    <th>Возраст</th>
+                                    <th>Пол</th>
+                                    <th>Владелец</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Animals will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for viewing animal details -->
+    <div id="view-animal-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); overflow-y: auto;">
+        <div style="background-color: white; margin: 5% auto; padding: 20px; width: 70%; border-radius: 5px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Информация о животном</h3>
+                <span class="close-modal" style="cursor: pointer; font-size: 1.5rem;">&times;</span>
+            </div>
+            <div class="row">
+                <div class="col-6">
+                    <h4>Основная информация</h4>
+                    <p><strong>Кличка:</strong> <span id="view-animal-name"></span></p>
+                    <p><strong>Порода:</strong> <span id="view-animal-breed"></span></p>
+                    <p><strong>Возраст:</strong> <span id="view-animal-age"></span></p>
+                    <p><strong>Пол:</strong> <span id="view-animal-gender"></span></p>
+                    <p><strong>Описание экстерьера:</strong> <span id="view-animal-appearance"></span></p>
+                    <p><strong>Ветеринар:</strong> <span id="view-animal-vet"></span></p>
+                    <p><strong>Владелец:</strong> <span id="view-animal-owner"></span></p>
+                </div>
+                <div class="col-6">
+                    <h4>Родословная</h4>
+                    <div id="view-animal-ancestry"></div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <h4>Участие в выставках</h4>
+                <div id="view-animal-exhibitions"></div>
+            </div>
+            <div class="text-right mt-4">
+                <button type="button" class="btn btn-secondary close-modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for editing animal -->
+    <div id="edit-animal-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); overflow-y: auto;">
+        <div style="background-color: white; margin: 5% auto; padding: 20px; width: 70%; border-radius: 5px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Редактирование животного</h3>
+                <span class="close-modal" style="cursor: pointer; font-size: 1.5rem;">&times;</span>
+            </div>
+            <form id="edit-animal-form">
+                <input type="hidden" id="edit-animal-id">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="edit-animal-name" class="form-label">Кличка</label>
+                            <input type="text" id="edit-animal-name" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="edit-animal-breed-id" class="form-label">Порода</label>
+                            <select id="edit-animal-breed-id" class="form-select" required>
+                                <!-- Breeds will be loaded here -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="edit-animal-age" class="form-label">Возраст</label>
+                            <input type="number" id="edit-animal-age" class="form-control" min="0" required>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="edit-animal-gender" class="form-label">Пол</label>
+                            <select id="edit-animal-gender" class="form-select" required>
+                                <option value="мужской">Мужской</option>
+                                <option value="женский">Женский</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-animal-appearance" class="form-label">Описание экстерьера</label>
+                    <textarea id="edit-animal-appearance" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="edit-animal-vet-id" class="form-label">Ветеринар</label>
+                            <select id="edit-animal-vet-id" class="form-select" required>
+                                <!-- Vets will be loaded here -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="edit-animal-owner-id" class="form-label">Владелец</label>
+                            <select id="edit-animal-owner-id" class="form-select">
+                                <!-- Clients will be loaded here -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <button type="button" class="btn btn-secondary close-modal">Отмена</button>
+                    <button type="button" id="edit-animal-save-btn" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for managing exhibitions -->
+    <div id="manage-exhibitions-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); overflow-y: auto;">
+        <div style="background-color: white; margin: 5% auto; padding: 20px; width: 70%; border-radius: 5px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Участие в выставках</h3>
+                <span class="close-modal" style="cursor: pointer; font-size: 1.5rem;">&times;</span>
+            </div>
+            <input type="hidden" id="exhibition-animal-id">
+            <div class="mb-4">
+                <h4>Животное: <span id="exhibition-animal-name"></span> (<span id="exhibition-animal-breed"></span>)</h4>
+            </div>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="card-title">История участия в выставках</h4>
+                </div>
+                <div class="card-body">
+                    <table id="animal-exhibitions-table" class="table">
+                        <thead>
+                            <tr>
+                                <th>Название выставки</th>
+                                <th>Место проведения</th>
+                                <th>Дата</th>
+                                <th>Награды</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Exhibition history will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Добавить участие в выставке</h4>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="new-exhibition-id" class="form-label">Выставка</label>
+                        <select id="new-exhibition-id" class="form-select" required>
+                            <!-- Exhibitions will be loaded here -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-exhibition-awards" class="form-label">Награды (через запятую)</label>
+                        <input type="text" id="new-exhibition-awards" class="form-control" placeholder="Например: 1 место, Лучший в породе">
+                    </div>
+                    <button type="button" id="add-exhibition-btn" class="btn btn-primary">Добавить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for adding a new animal -->
+    <div id="add-animal-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); overflow-y: auto;">
+        <div style="background-color: white; margin: 5% auto; padding: 20px; width: 70%; border-radius: 5px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Добавление нового животного</h3>
+                <span class="close-modal" style="cursor: pointer; font-size: 1.5rem;">&times;</span>
+            </div>
+            <form id="add-animal-form">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="add-animal-name" class="form-label">Кличка</label>
+                            <input type="text" id="add-animal-name" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="add-animal-breed-id" class="form-label">Порода</label>
+                            <select id="add-animal-breed-id" class="form-select" required>
+                                <!-- Breeds will be loaded here -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="add-animal-age" class="form-label">Возраст</label>
+                            <input type="number" id="add-animal-age" class="form-control" min="0" required>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="add-animal-gender" class="form-label">Пол</label>
+                            <select id="add-animal-gender" class="form-select" required>
+                                <option value="мужской">Мужской</option>
+                                <option value="женский">Женский</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="add-animal-appearance" class="form-label">Описание экстерьера</label>
+                    <textarea id="add-animal-appearance" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="add-animal-vet-id" class="form-label">Ветеринар</label>
+                            <select id="add-animal-vet-id" class="form-select" required>
+                                <!-- Vets will be loaded here -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="add-animal-owner-id" class="form-label">Владелец</label>
+                            <select id="add-animal-owner-id" class="form-select">
+                                <!-- Clients will be loaded here -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="add-animal-ancestry" class="form-label">Родословная (JSON)</label>
+                    <textarea id="add-animal-ancestry" class="form-control" rows="5" placeholder='{"mother": {"name": "Мама", "breed": "Порода"}, "father": {"name": "Папа", "breed": "Порода"}}'></textarea>
+                    <small class="form-text text-muted">Пример формата: {"mother": {"name": "Мама", "breed": "Порода", "mother": {"name": "Бабушка", "breed": "Порода"}}}</small>
+                </div>
+                <div class="text-right">
+                    <button type="button" class="btn btn-secondary close-modal">Отмена</button>
+                    <button type="button" id="save-animal-btn" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="mt-5 p-4" style="background-color: #f8f9fa;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p>&copy; 2023 Информационная система "Питомник для животных"</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/common.js"></script>
+    <script src="/static/js/employee.js"></script>
+</body>
+</html>

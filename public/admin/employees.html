@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Управление сотрудниками</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/admin/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/employees" class="nav-link">Сотрудники</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/clients" class="nav-link">Клиенты</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/animals" class="nav-link">Животные</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/breeds" class="nav-link">Породы</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/positions" class="nav-link">Должности</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/requests" class="nav-link">Заявки</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-link">Выход</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container" style="padding-top: 20px;">
+        <h1>Управление сотрудниками</h1>
+        <div id="alert-container"></div>
+        
+        <div class="toolbar">
+            <button id="create-employee-btn" class="btn btn-primary">Добавить нового сотрудника</button>
+            
+            <!-- Фильтры для сотрудников -->
+            <div class="filters" style="margin-top: 10px;">
+                <div class="filter-item">
+                    <label for="position-filter">Должность:</label>
+                    <select class="form-control" id="position-filter">
+                        <option value="">Все должности</option>
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <label for="query-filter">Поиск:</label>
+                    <input type="text" class="form-control" id="query-filter" placeholder="Введите ФИО">
+                </div>
+                
+                <div class="filter-item" style="display: flex; align-items: flex-end;">
+                    <button class="btn btn-info" id="apply-filters-btn">Применить</button>
+                    <button class="btn btn-secondary" id="reset-filters-btn" style="margin-left: 10px;">Сбросить</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>Список сотрудников</h2>
+            <table class="table-striped table-hover" id="employees-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>ФИО</th>
+                        <th>Должность</th>
+                        <th>Базовая зарплата</th>
+                        <th>Надбавка</th>
+                        <th>Итого</th>
+                        <th>Роль</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="8">Загрузка данных...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Модальное окно создания сотрудника -->
+    <div id="create-employee-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Добавление нового сотрудника</h2>
+                <span class="close" onclick="hideModal('create-employee-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="create-employee-form">
+                    <div class="form-group">
+                        <label for="fullName">ФИО:</label>
+                        <input type="text" class="form-control" id="fullName" name="fullName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="positionId">Должность:</label>
+                        <select class="form-control" id="positionId" name="positionId" required>
+                            <option value="">Выберите должность</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bonus">Бонус:</label>
+                        <input type="number" class="form-control" id="bonus" name="bonus" min="0" value="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="login">Логин:</label>
+                        <input type="text" class="form-control" id="login" name="login" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Пароль:</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="role">Роль:</label>
+                        <select class="form-control" id="role" name="role" required>
+                            <option value="">Выберите роль</option>
+                            <option value="сотрудник">Сотрудник</option>
+                            <option value="администратор">Администратор</option>
+                            <option value="менеджер">Менеджер</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('create-employee-modal')">Отмена</button>
+                <button class="btn btn-primary" id="submit-employee-btn">Добавить</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно редактирования сотрудника -->
+    <div id="edit-employee-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Редактирование сотрудника</h2>
+                <span class="close" onclick="hideModal('edit-employee-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="edit-employee-form">
+                    <input type="hidden" id="edit-employee-id">
+                    
+                    <div class="form-group">
+                        <label for="edit-fullName">ФИО:</label>
+                        <input type="text" class="form-control" id="edit-fullName" name="fullName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-positionId">Должность:</label>
+                        <select class="form-control" id="edit-positionId" name="positionId" required>
+                            <option value="">Выберите должность</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-bonus">Персональная надбавка (руб):</label>
+                        <input type="number" class="form-control" id="edit-bonus" name="bonus" min="0" value="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-role">Роль:</label>
+                        <select class="form-control" id="edit-role" name="role" required>
+                            <option value="">Выберите роль</option>
+                            <option value="сотрудник">Сотрудник</option>
+                            <option value="администратор">Администратор</option>
+                            <option value="менеджер">Менеджер</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-status">Статус:</label>
+                        <select class="form-control" id="edit-status" name="status" required>
+                            <option value="работает">Работает</option>
+                            <option value="в отпуске">В отпуске</option>
+                            <option value="на больничном">На больничном</option>
+                            <option value="уволен">Уволен</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="termination-date-group">
+                        <label for="edit-termination-date">Дата увольнения:</label>
+                        <input type="date" class="form-control" id="edit-termination-date" name="terminationDate">
+                        <small class="form-text text-muted">Заполняется только при увольнении сотрудника</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-password">Новый пароль (если нужно изменить):</label>
+                        <input type="password" class="form-control" id="edit-password" name="password">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('edit-employee-modal')">Отмена</button>
+                <button class="btn btn-primary" id="update-employee-btn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем авторизацию
+            checkAuth('администратор');
+            
+            const employeesTable = document.getElementById('employees-table');
+            const createEmployeeBtn = document.getElementById('create-employee-btn');
+            const submitEmployeeBtn = document.getElementById('submit-employee-btn');
+            const updateEmployeeBtn = document.getElementById('update-employee-btn');
+            const applyFiltersBtn = document.getElementById('apply-filters-btn');
+            const resetFiltersBtn = document.getElementById('reset-filters-btn');
+            const positionFilterSelect = document.getElementById('position-filter');
+            const queryFilterInput = document.getElementById('query-filter');
+            
+            // Загружаем списки сотрудников и должностей
+            loadPositions();
+            loadEmployees();
+            
+            // Добавляем обработчик изменения статуса сотрудника
+            document.getElementById('edit-status').addEventListener('change', function() {
+                const terminationDateGroup = document.getElementById('termination-date-group');
+                terminationDateGroup.style.display = this.value === 'уволен' ? 'block' : 'none';
+                
+                // Если статус не "уволен", очищаем поле даты увольнения
+                if (this.value !== 'уволен') {
+                    document.getElementById('edit-termination-date').value = '';
+                }
+            });
+            
+            // Функция для загрузки списка сотрудников с учетом фильтров
+            function loadEmployees() {
+                const query = queryFilterInput.value;
+                const positionId = positionFilterSelect.value;
+                
+                let url = '/api/admin/employees';
+                const params = [];
+                
+                if (query) {
+                    params.push(`query=${encodeURIComponent(query)}`);
+                }
+                
+                if (positionId) {
+                    params.push(`positionId=${encodeURIComponent(positionId)}`);
+                }
+                
+                if (params.length > 0) {
+                    url += '?' + params.join('&');
+                }
+                
+                apiRequest(
+                    url,
+                    'GET',
+                    null,
+                    (data) => {
+                        // Формируем таблицу сотрудников
+                        const tbody = employeesTable.querySelector('tbody');
+                        
+                        if (data.length === 0) {
+                            tbody.innerHTML = '<tr><td colspan="8">Нет данных о сотрудниках</td></tr>';
+                            return;
+                        }
+                        
+                        tbody.innerHTML = '';
+                        
+                        data.forEach(employee => {
+                            const row = document.createElement('tr');
+                            
+                            // Форматируем числовые значения как валюту
+                            const baseSalary = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' }).format(employee.baseSalary || 0);
+                            const bonus = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' }).format(employee.bonus || 0);
+                            const totalSalary = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' }).format(employee.totalSalary || 0);
+                            
+                            // Форматируем роль для лучшего отображения
+                            const roleBadgeClass = employee.role === 'администратор' ? 'badge-info' : 'badge-success';
+                            
+                            // Форматируем статус сотрудника
+                            let statusBadgeClass = 'badge-success';
+                            if (employee.status === 'в отпуске') {
+                                statusBadgeClass = 'badge-info';
+                            } else if (employee.status === 'на больничном') {
+                                statusBadgeClass = 'badge-warning';
+                            } else if (employee.status === 'уволен') {
+                                statusBadgeClass = 'badge-danger';
+                            }
+                            
+                            // Форматируем дату увольнения
+                            let terminationInfo = '';
+                            if (employee.status === 'уволен' && employee.terminationDate) {
+                                const terminationDate = new Date(employee.terminationDate);
+                                terminationInfo = ` (${terminationDate.toLocaleDateString('ru-RU')})`;
+                            }
+                            
+                            row.innerHTML = `
+                                <td>${employee.id}</td>
+                                <td>${employee.fullName}</td>
+                                <td>${employee.positionName || 'Не указана'}</td>
+                                <td>${baseSalary}</td>
+                                <td>${bonus}</td>
+                                <td>${totalSalary}</td>
+                                <td><span class="badge ${roleBadgeClass}">${employee.role}</span></td>
+                                <td><span class="badge ${statusBadgeClass}">${employee.status || 'работает'}${terminationInfo}</span></td>
+                                <td>
+                                    <button class="btn btn-info btn-sm" onclick="editEmployee(${employee.id})">Редактировать</button>
+                                </td>
+                            `;
+                            
+                            tbody.appendChild(row);
+                        });
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки сотрудников:', error);
+                        employeesTable.querySelector('tbody').innerHTML = '<tr><td colspan="9">Не удалось загрузить данные о сотрудниках</td></tr>';
+                    }
+                );
+            }
+            
+            // Функция для загрузки списка должностей
+            function loadPositions() {
+                apiRequest(
+                    '/api/positions',
+                    'GET',
+                    null,
+                    (data) => {
+                        // Заполняем селекты должностей
+                        populateSelect(document.getElementById('positionId'), data, 'Выберите должность');
+                        populateSelect(document.getElementById('edit-positionId'), data, 'Выберите должность');
+                        populateSelect(positionFilterSelect, data, 'Все должности');
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки должностей:', error);
+                        showError('Не удалось загрузить список должностей');
+                    }
+                );
+            }
+            
+            // Функция для открытия модального окна редактирования сотрудника
+            window.editEmployee = function(employeeId) {
+                // Получаем данные о сотруднике
+                apiRequest(
+                    `/api/admin/employees/${employeeId}`,
+                    'GET',
+                    null,
+                    (employee) => {
+                        // Заполняем форму данными сотрудника
+                        document.getElementById('edit-employee-id').value = employee.id;
+                        document.getElementById('edit-fullName').value = employee.fullName;
+                        document.getElementById('edit-bonus').value = employee.bonus;
+                        document.getElementById('edit-role').value = employee.role;
+                        document.getElementById('edit-status').value = employee.status || 'работает';
+                        
+                        // Если есть дата увольнения, форматируем её для поля ввода даты
+                        if (employee.terminationDate) {
+                            const date = new Date(employee.terminationDate);
+                            const formattedDate = date.toISOString().split('T')[0]; // Формат YYYY-MM-DD
+                            document.getElementById('edit-termination-date').value = formattedDate;
+                        } else {
+                            document.getElementById('edit-termination-date').value = '';
+                        }
+                        
+                        // Показываем/скрываем поле даты увольнения в зависимости от статуса
+                        const terminationDateGroup = document.getElementById('termination-date-group');
+                        terminationDateGroup.style.display = employee.status === 'уволен' ? 'block' : 'none';
+                        
+                        // Загружаем должности и выбираем нужную
+                        apiRequest(
+                            '/api/positions',
+                            'GET',
+                            null,
+                            (positions) => {
+                                populateSelect(
+                                    document.getElementById('edit-positionId'),
+                                    positions,
+                                    'Выберите должность',
+                                    employee.positionId
+                                );
+                                
+                                // Показываем модальное окно
+                                showModal('edit-employee-modal');
+                            },
+                            (error) => {
+                                console.error('Ошибка загрузки должностей:', error);
+                                showError('Не удалось загрузить список должностей');
+                            }
+                        );
+                    },
+                    (error) => {
+                        console.error('Ошибка получения данных сотрудника:', error);
+                        showError('Не удалось получить данные сотрудника');
+                    }
+                );
+            }
+            
+            // Обработчик нажатия на кнопку создания сотрудника
+            createEmployeeBtn.addEventListener('click', function() {
+                // Сбрасываем форму
+                document.getElementById('create-employee-form').reset();
+                
+                // Показываем модальное окно
+                showModal('create-employee-modal');
+            });
+            
+            // Обработчик нажатия на кнопку отправки формы создания сотрудника
+            submitEmployeeBtn.addEventListener('click', function() {
+                const fullName = document.getElementById('fullName').value;
+                const positionId = document.getElementById('positionId').value;
+                const bonus = parseInt(document.getElementById('bonus').value) || 0;
+                const login = document.getElementById('login').value;
+                const password = document.getElementById('password').value;
+                const role = document.getElementById('role').value;
+                
+                // Проверяем обязательные поля
+                if (!fullName || !positionId || !login || !password || !role) {
+                    showError('Необходимо заполнить все обязательные поля');
+                    return;
+                }
+                
+                // Отправляем запрос на создание сотрудника
+                apiRequest(
+                    '/api/admin/employees',
+                    'POST',
+                    {
+                        fullName,
+                        positionId,
+                        bonus,
+                        login,
+                        password,
+                        role
+                    },
+                    (data) => {
+                        hideModal('create-employee-modal');
+                        showSuccess('Сотрудник успешно создан');
+                        loadEmployees(); // Перезагружаем список сотрудников
+                    },
+                    (error) => {
+                        console.error('Ошибка создания сотрудника:', error);
+                        showError(error.message || 'Не удалось создать сотрудника');
+                    }
+                );
+            });
+            
+            // Обработчик нажатия на кнопку обновления данных сотрудника
+            updateEmployeeBtn.addEventListener('click', function() {
+                const employeeId = document.getElementById('edit-employee-id').value;
+                const fullName = document.getElementById('edit-fullName').value;
+                const positionId = document.getElementById('edit-positionId').value;
+                const bonus = parseInt(document.getElementById('edit-bonus').value) || 0;
+                const role = document.getElementById('edit-role').value;
+                const password = document.getElementById('edit-password').value;
+                
+                // Проверяем обязательные поля
+                if (!fullName || !positionId || !role) {
+                    showError('Необходимо заполнить все обязательные поля');
+                    return;
+                }
+                
+                // Получаем значения новых полей
+                const status = document.getElementById('edit-status').value;
+                const terminationDate = document.getElementById('edit-termination-date').value;
+                
+                // Формируем данные для запроса
+                const data = {
+                    fullName,
+                    positionId,
+                    bonus,
+                    role,
+                    status
+                };
+                
+                // Если указан пароль, добавляем его в запрос
+                if (password) {
+                    data.password = password;
+                }
+                
+                // Если выбран статус "уволен" или указана дата увольнения, добавляем её в запрос
+                if (status === 'уволен' || terminationDate) {
+                    data.terminationDate = terminationDate || new Date().toISOString().split('T')[0];
+                }
+                
+                // Отправляем запрос на обновление данных сотрудника
+                apiRequest(
+                    `/api/admin/employees/${employeeId}`,
+                    'PUT',
+                    data,
+                    (response) => {
+                        hideModal('edit-employee-modal');
+                        showSuccess('Данные сотрудника успешно обновлены');
+                        loadEmployees(); // Перезагружаем список сотрудников
+                    },
+                    (error) => {
+                        console.error('Ошибка обновления данных сотрудника:', error);
+                        showError(error.message || 'Не удалось обновить данные сотрудника');
+                    }
+                );
+            });
+            
+            // Обработчик нажатия на кнопку применения фильтров
+            applyFiltersBtn.addEventListener('click', function() {
+                loadEmployees();
+            });
+            
+            // Обработчик нажатия на кнопку сброса фильтров
+            resetFiltersBtn.addEventListener('click', function() {
+                positionFilterSelect.value = '';
+                queryFilterInput.value = '';
+                loadEmployees();
+            });
+            
+            // Обработчик нажатия на ссылку выхода
+            document.getElementById('logout-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+        });
+    </script>
+</body>
+</html>

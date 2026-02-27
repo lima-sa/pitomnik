@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Клиенты - Питомник для животных</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <h1>Питомник для животных</h1>
+            <ul class="nav">
+                <li class="nav-item"><a href="/" class="nav-link">Главная</a></li>
+                <li class="nav-item"><a href="/admin/dashboard" class="nav-link">Панель администратора</a></li>
+                <li class="nav-item"><a href="/admin/employees" class="nav-link">Сотрудники</a></li>
+                <li class="nav-item"><a href="/admin/clients" class="nav-link">Клиенты</a></li>
+                <li class="nav-item"><a href="/admin/animals" class="nav-link">Животные</a></li>
+                <li class="nav-item"><a href="/admin/requests" class="nav-link">Заявки</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" id="logout-btn">Выйти</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="container mt-4">
+        <div id="alert-container"></div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Список клиентов</h2>
+                    </div>
+                    <div class="card-body">
+                        <table id="clients-table" class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>ФИО</th>
+                                    <th>Адрес</th>
+                                    <th>Email</th>
+                                    <th>Логин</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Clients will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-5 p-4" style="background-color: #f8f9fa;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p>&copy; 2023 Информационная система "Питомник для животных"</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/common.js"></script>
+    <script src="/static/js/admin.js"></script>
+</body>
+</html>

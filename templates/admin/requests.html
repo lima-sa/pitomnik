@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заявки - Питомник для животных</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <h1>Питомник для животных</h1>
+            <ul class="nav">
+                <li class="nav-item"><a href="/" class="nav-link">Главная</a></li>
+                <li class="nav-item"><a href="/admin/dashboard" class="nav-link">Панель администратора</a></li>
+                <li class="nav-item"><a href="/admin/employees" class="nav-link">Сотрудники</a></li>
+                <li class="nav-item"><a href="/admin/clients" class="nav-link">Клиенты</a></li>
+                <li class="nav-item"><a href="/admin/animals" class="nav-link">Животные</a></li>
+                <li class="nav-item"><a href="/admin/requests" class="nav-link">Заявки</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" id="logout-btn">Выйти</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="container mt-4">
+        <div id="alert-container"></div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Заявки клиентов</h2>
+                    </div>
+                    <div class="card-body">
+                        <table id="requests-table" class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Клиент</th>
+                                    <th>Порода</th>
+                                    <th>Пол</th>
+                                    <th>Дата заявки</th>
+                                    <th>Статус</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Requests will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for editing request status -->
+    <div id="edit-request-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4);">
+        <div style="background-color: white; margin: 10% auto; padding: 20px; width: 50%; border-radius: 5px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Изменение статуса заявки</h3>
+                <span class="close-modal" style="cursor: pointer; font-size: 1.5rem;">&times;</span>
+            </div>
+            <form id="edit-request-form">
+                <input type="hidden" id="edit-request-id">
+                <div class="form-group">
+                    <label class="form-label">Клиент:</label>
+                    <p id="edit-request-client"></p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Порода:</label>
+                    <p id="edit-request-breed"></p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Пол:</label>
+                    <p id="edit-request-gender"></p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Дата заявки:</label>
+                    <p id="edit-request-date"></p>
+                </div>
+                <div class="form-group">
+                    <label for="edit-request-status" class="form-label">Статус:</label>
+                    <select id="edit-request-status" class="form-select" required>
+                        <option value="в ожидании">В ожидании</option>
+                        <option value="удовлетворена">Удовлетворена</option>
+                        <option value="отклонена">Отклонена</option>
+                    </select>
+                </div>
+                <div class="text-right">
+                    <button type="button" class="btn btn-secondary close-modal">Отмена</button>
+                    <button type="button" id="edit-request-save-btn" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="mt-5 p-4" style="background-color: #f8f9fa;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p>&copy; 2023 Информационная система "Питомник для животных"</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/common.js"></script>
+    <script src="/static/js/admin.js"></script>
+</body>
+</html>

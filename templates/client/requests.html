@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои заявки - Питомник для животных</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <h1>Питомник для животных</h1>
+            <ul class="nav">
+                <li class="nav-item"><a href="/" class="nav-link">Главная</a></li>
+                <li class="nav-item"><a href="/client/dashboard" class="nav-link">Личный кабинет</a></li>
+                <li class="nav-item"><a href="/client/profile" class="nav-link">Профиль</a></li>
+                <li class="nav-item"><a href="/client/requests" class="nav-link">Мои заявки</a></li>
+                <li class="nav-item"><a href="/client/animals" class="nav-link">Мои животные</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" id="logout-btn">Выйти</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="container mt-4">
+        <div id="alert-container"></div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h2 class="card-title">Мои заявки</h2>
+                        <button id="create-request-btn" class="btn btn-primary">Новая заявка</button>
+                    </div>
+                    <div class="card-body">
+                        <table id="client-requests-table" class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Порода</th>
+                                    <th>Пол</th>
+                                    <th>Дата заявки</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Requests will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information about request statuses -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Информация о статусах заявок</h3>
+                    </div>
+                    <div class="card-body">
+                        <p><span class="badge badge-warning">В ожидании</span> - Ваша заявка рассматривается сотрудниками питомника.</p>
+                        <p><span class="badge badge-success">Удовлетворена</span> - Ваша заявка одобрена. Пожалуйста, свяжитесь с питомником для получения дополнительной информации.</p>
+                        <p><span class="badge badge-danger">Отклонена</span> - К сожалению, Ваша заявка отклонена. Возможно, животных с указанными параметрами в данный момент нет в наличии.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for creating request -->
+    <div id="create-request-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4);">
+        <div style="background-color: white; margin: 10% auto; padding: 20px; width: 50%; border-radius: 5px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Новая заявка</h3>
+                <span class="close-modal" style="cursor: pointer; font-size: 1.5rem;">&times;</span>
+            </div>
+            <form id="create-request-form">
+                <div class="form-group">
+                    <label for="create-request-breed-id" class="form-label">Порода</label>
+                    <select id="create-request-breed-id" class="form-select" required>
+                        <!-- Breeds will be loaded here -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="create-request-gender" class="form-label">Пол</label>
+                    <select id="create-request-gender" class="form-select" required>
+                        <option value="мужской">Мужской</option>
+                        <option value="женский">Женский</option>
+                    </select>
+                </div>
+                <div class="text-right">
+                    <button type="button" class="btn btn-secondary close-modal">Отмена</button>
+                    <button type="button" id="create-request-save-btn" class="btn btn-primary">Отправить заявку</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="mt-5 p-4" style="background-color: #f8f9fa;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p>&copy; 2023 Информационная система "Питомник для животных"</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/common.js"></script>
+    <script src="/static/js/client.js"></script>
+</body>
+</html>

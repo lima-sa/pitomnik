@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель администратора - Питомник для животных</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <h1>Питомник для животных</h1>
+            <ul class="nav">
+                <li class="nav-item"><a href="/" class="nav-link">Главная</a></li>
+                <li class="nav-item"><a href="/admin/dashboard" class="nav-link">Панель администратора</a></li>
+                <li class="nav-item"><a href="/admin/employees" class="nav-link">Сотрудники</a></li>
+                <li class="nav-item"><a href="/admin/clients" class="nav-link">Клиенты</a></li>
+                <li class="nav-item"><a href="/admin/animals" class="nav-link">Животные</a></li>
+                <li class="nav-item"><a href="/admin/requests" class="nav-link">Заявки</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" id="logout-btn">Выйти</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="container mt-4">
+        <div id="alert-container"></div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Панель администратора</h2>
+                    </div>
+                    <div class="card-body">
+                        <p>Добро пожаловать в панель управления администратора. Здесь вы можете управлять всеми аспектами работы питомника.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-6 col-sm-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Управление справочниками</h3>
+                    </div>
+                    <div class="card-body">
+                        <h4>Породы животных</h4>
+                        <div class="form-group">
+                            <input type="text" id="new-breed-name" class="form-control" placeholder="Название породы">
+                        </div>
+                        <button id="create-breed-btn" class="btn btn-primary">Добавить породу</button>
+                        
+                        <table id="breeds-table" class="table mt-3">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Название породы</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Breeds will be loaded here -->
+                            </tbody>
+                        </table>
+
+                        <hr class="mt-4">
+                        
+                        <h4 class="mt-4">Должности</h4>
+                        <button id="create-position-btn" class="btn btn-primary">Добавить должность</button>
+                        
+                        <table id="positions-table" class="table mt-3">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Название должности</th>
+                                    <th>Оклад</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Positions will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-sm-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Статистика</h3>
+                    </div>
+                    <div class="card-body">
+                        <p>Здесь будет выводиться статистика по работе питомника.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for creating position -->
+    <div id="create-position-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4);">
+        <div style="background-color: white; margin: 10% auto; padding: 20px; width: 50%; border-radius: 5px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Добавление должности</h3>
+                <span class="close-modal" style="cursor: pointer; font-size: 1.5rem;">&times;</span>
+            </div>
+            <form id="create-position-form">
+                <div class="form-group">
+                    <label for="create-position-name" class="form-label">Название должности</label>
+                    <input type="text" id="create-position-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="create-position-salary" class="form-label">Оклад</label>
+                    <input type="number" id="create-position-salary" class="form-control" min="0" step="0.01" required>
+                </div>
+                <div class="text-right">
+                    <button type="button" class="btn btn-secondary close-modal">Отмена</button>
+                    <button type="button" id="create-position-save-btn" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="mt-5 p-4" style="background-color: #f8f9fa;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p>&copy; 2023 Информационная система "Питомник для животных"</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/common.js"></script>
+    <script src="/static/js/admin.js"></script>
+</body>
+</html>

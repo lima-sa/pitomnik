@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Управление заявками</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/admin/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/employees" class="nav-link">Сотрудники</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/clients" class="nav-link">Клиенты</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/animals" class="nav-link">Животные</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/breeds" class="nav-link">Породы</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/positions" class="nav-link">Должности</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/requests" class="nav-link">Заявки</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-link">Выход</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container" style="padding-top: 20px;">
+        <h1>Управление заявками</h1>
+        <div id="alert-container"></div>
+        
+        <div class="toolbar">
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label for="request-client-filter">Клиент:</label>
+                    <select id="request-client-filter" class="form-select">
+                        <option value="">Все клиенты</option>
+                        <!-- Клиенты будут загружены через JavaScript -->
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="request-breed-filter">Порода:</label>
+                    <select id="request-breed-filter" class="form-select">
+                        <option value="">Все породы</option>
+                        <!-- Породы будут загружены через JavaScript -->
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="request-status-filter">Статус:</label>
+                    <select id="request-status-filter" class="form-select">
+                        <option value="">Все статусы</option>
+                        <option value="в ожидании">В ожидании</option>
+                        <option value="удовлетворена">Удовлетворена</option>
+                        <option value="отклонена">Отклонена</option>
+                    </select>
+                </div>
+                
+                <div class="filter-controls">
+                    <button id="apply-request-filters-btn" class="btn btn-primary">Применить</button>
+                    <button id="reset-request-filters-btn" class="btn btn-secondary">Сбросить</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>Список заявок</h2>
+            <table class="table-striped table-hover" id="requests-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Клиент</th>
+                        <th>Порода</th>
+                        <th>Пол</th>
+                        <th>Дата</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="7">Загрузка данных...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Модальное окно для редактирования статуса заявки -->
+    <div id="edit-request-modal" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title">Изменение статуса заявки</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-request-id">
+                <div class="form-group">
+                    <p><strong>Клиент:</strong> <span id="edit-request-client"></span></p>
+                    <p><strong>Порода:</strong> <span id="edit-request-breed"></span></p>
+                    <p><strong>Пол:</strong> <span id="edit-request-gender"></span></p>
+                    <p><strong>Дата заявки:</strong> <span id="edit-request-date"></span></p>
+                </div>
+                <div class="form-group">
+                    <label for="edit-request-status" class="form-label">Статус заявки:</label>
+                    <select id="edit-request-status" class="form-select">
+                        <option value="в ожидании">В ожидании</option>
+                        <option value="удовлетворена">Удовлетворена</option>
+                        <option value="отклонена">Отклонена</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary close-modal">Отмена</button>
+                <button type="button" id="save-request-status-btn" class="btn btn-primary">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-5 p-4" style="background-color: #f8f9fa;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p>&copy; 2023 Информационная система "Питомник для животных"</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/auth-helper.js"></script>
+    <script src="/js/admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Проверяем и устанавливаем авторизацию автоматически
+            await authHelper.checkToken();
+            
+            // Добавляем информационное сообщение
+            const alertContainer = document.getElementById('alert-container');
+            if (alertContainer) {
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'alert alert-info';
+                infoDiv.innerHTML = `
+                    <strong>Авторизация:</strong> 
+                    <button class="btn btn-sm btn-primary" onclick="authHelper.login().then(() => { loadRequests(); loadBreeds(); })">Войти как администратор</button>
+                `;
+                alertContainer.appendChild(infoDiv);
+            }
+            
+            // Загружаем список клиентов для фильтра
+            apiRequest('/api/admin/clients', 'GET', null, function(clients) {
+                const clientSelect = document.getElementById('request-client-filter');
+                
+                const clientOptions = clients.map(client => ({
+                    value: client.id,
+                    text: client.fullName
+                }));
+                
+                populateSelect(clientSelect, clientOptions, 'Все клиенты');
+                
+                // Проверяем, указан ли клиент в URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const clientParam = urlParams.get('client');
+                
+                if (clientParam) {
+                    clientSelect.value = clientParam;
+                }
+            });
+            
+            // Загружаем список пород для фильтра
+            apiRequest('/api/breeds', 'GET', null, function(breeds) {
+                const breedSelect = document.getElementById('request-breed-filter');
+                
+                const breedOptions = breeds.map(breed => ({
+                    value: breed.id,
+                    text: breed.name
+                }));
+                
+                populateSelect(breedSelect, breedOptions, 'Все породы');
+            });
+            
+            // Загружаем список заявок
+            loadRequests();
+            
+            // Кнопки фильтрации
+            document.getElementById('apply-request-filters-btn').addEventListener('click', function() {
+                loadRequests();
+            });
+            
+            document.getElementById('reset-request-filters-btn').addEventListener('click', function() {
+                document.getElementById('request-client-filter').value = '';
+                document.getElementById('request-breed-filter').value = '';
+                document.getElementById('request-status-filter').value = '';
+                loadRequests();
+            });
+            
+            // Кнопка сохранения изменений статуса заявки
+            document.getElementById('save-request-status-btn').addEventListener('click', function() {
+                saveRequestStatus();
+            });
+        });
+    </script>
+</body>
+</html>

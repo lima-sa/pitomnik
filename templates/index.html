@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <h1>Питомник для животных</h1>
+            <ul class="nav">
+                <li class="nav-item"><a href="/" class="nav-link">Главная</a></li>
+                <li class="nav-item"><a href="/login" class="nav-link">Вход</a></li>
+                <li class="nav-item"><a href="/register" class="nav-link">Регистрация</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="container mt-4">
+        <div id="alert-container"></div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Добро пожаловать в питомник для животных</h2>
+                    </div>
+                    <div class="card-body">
+                        <p>Наш питомник предоставляет услуги по разведению и продаже породистых животных.</p>
+                        <p>Мы гарантируем высокое качество обслуживания и заботу о каждом животном.</p>
+                        
+                        <div class="mt-4">
+                            <h3>Преимущества нашего питомника:</h3>
+                            <ul>
+                                <li>Профессиональные ветеринары и работники</li>
+                                <li>Качественный уход за животными</li>
+                                <li>Поддержка клиентов после покупки</li>
+                                <li>Сертификаты и родословные для всех животных</li>
+                                <li>Участие в выставках и конкурсах</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h3>Как начать работу:</h3>
+                            <p>Для того чтобы подать заявку на приобретение животного, необходимо:</p>
+                            <ol>
+                                <li><a href="/register">Зарегистрироваться</a> в системе</li>
+                                <li>Войти в личный кабинет</li>
+                                <li>Выбрать породу животного и подать заявку</li>
+                                <li>Ожидать обработки заявки нашими сотрудниками</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="mt-4 text-center">
+                            <a href="/login" class="btn btn-primary">Войти в систему</a>
+                            <a href="/register" class="btn btn-secondary">Зарегистрироваться</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-5 p-4" style="background-color: #f8f9fa;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p>&copy; 2023 Информационная система "Питомник для животных"</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/common.js"></script>
+</body>
+</html>

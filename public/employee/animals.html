@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Мои животные</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/employee/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/employee/animals" class="nav-link">Мои животные</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/employee/examinations" class="nav-link">Осмотры</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/employee/exhibitions" class="nav-link">Выставки</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-link">Выход</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container" style="padding-top: 20px;">
+        <h1>Мои животные</h1>
+        <div id="alert-container"></div>
+        
+        <div class="toolbar" style="margin-bottom: 15px;">
+            <a href="/employee/add-animal.html" class="btn btn-primary">Добавить новое животное</a>
+        </div>
+        
+        <!-- Фильтры для животных -->
+        <div class="filters">
+            <div class="filter-item">
+                <label for="breed-filter">Порода:</label>
+                <select class="form-control" id="breed-filter">
+                    <option value="">Все породы</option>
+                </select>
+            </div>
+            
+            <div class="filter-item">
+                <label for="gender-filter">Пол:</label>
+                <select class="form-control" id="gender-filter">
+                    <option value="">Все</option>
+                    <option value="мужской">Мужской</option>
+                    <option value="женский">Женский</option>
+                </select>
+            </div>
+            
+            <div class="filter-item">
+                <label for="health-filter">Статус здоровья:</label>
+                <select class="form-control" id="health-filter">
+                    <option value="">Все</option>
+                    <option value="здоров">Здоров</option>
+                    <option value="требует внимания">Требует внимания</option>
+                    <option value="болен">Болен</option>
+                    <option value="выздоравливает">Выздоравливает</option>
+                </select>
+            </div>
+            
+            <div class="filter-item">
+                <label for="name-filter">Поиск по имени:</label>
+                <input type="text" class="form-control" id="name-filter" placeholder="Имя животного">
+            </div>
+            
+            <div class="filter-buttons">
+                <button class="btn btn-primary" id="apply-filters-btn">Применить</button>
+                <button class="btn btn-secondary" id="reset-filters-btn">Сбросить</button>
+            </div>
+        </div>
+        
+        <div id="animals-container" class="animals-grid">
+            <!-- Будет заполнено динамически -->
+            <div class="loading-indicator">Загрузка данных...</div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно просмотра животного -->
+    <div id="view-animal-modal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2 class="modal-title">Информация о животном</h2>
+                <span class="close" onclick="hideModal('view-animal-modal')">&times;</span>
+            </div>
+            <div class="modal-body" id="view-animal-content">
+                <!-- Содержимое будет заполнено динамически -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('view-animal-modal')">Закрыть</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно добавления записи о здоровье -->
+    <div id="add-health-record-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Добавление записи о здоровье</h2>
+                <span class="close" onclick="hideModal('add-health-record-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="add-health-record-form">
+                    <input type="hidden" id="health-record-animal-id" name="animalId">
+                    
+                    <div class="form-group">
+                        <label for="health-record-type">Тип записи:</label>
+                        <select class="form-control" id="health-record-type" name="type" required>
+                            <option value="">Выберите тип</option>
+                            <option value="Осмотр">Осмотр</option>
+                            <option value="Вакцинация">Вакцинация</option>
+                            <option value="Лечение">Лечение</option>
+                            <option value="Хирургическое вмешательство">Хирургическое вмешательство</option>
+                            <option value="Другое">Другое</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="health-record-status">Статус здоровья:</label>
+                        <select class="form-control" id="health-record-status" name="status" required>
+                            <option value="">Выберите статус</option>
+                            <option value="здоров">Здоров</option>
+                            <option value="требует внимания">Требует внимания</option>
+                            <option value="болен">Болен</option>
+                            <option value="выздоравливает">Выздоравливает</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="health-record-description">Описание:</label>
+                        <textarea class="form-control" id="health-record-description" name="description" rows="4" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="health-record-prescriptions">Назначения:</label>
+                        <textarea class="form-control" id="health-record-prescriptions" name="prescriptions" rows="4"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('add-health-record-modal')">Отмена</button>
+                <button class="btn btn-primary" id="submit-health-record-btn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем авторизацию
+            checkAuth('сотрудник');
+            
+            const animalsContainer = document.getElementById('animals-container');
+            const breedFilter = document.getElementById('breed-filter');
+            const genderFilter = document.getElementById('gender-filter');
+            const healthFilter = document.getElementById('health-filter');
+            const nameFilter = document.getElementById('name-filter');
+            const applyFiltersBtn = document.getElementById('apply-filters-btn');
+            const resetFiltersBtn = document.getElementById('reset-filters-btn');
+            const submitHealthRecordBtn = document.getElementById('submit-health-record-btn');
+            
+            // Загружаем фильтры и список животных
+            loadBreeds();
+            loadAnimals();
+            
+            // Функция для загрузки пород
+            function loadBreeds() {
+                apiRequest(
+                    '/api/breeds',
+                    'GET',
+                    null,
+                    (data) => {
+                        populateSelect(breedFilter, data, 'Все породы');
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки пород:', error);
+                    }
+                );
+            }
+            
+            // Функция для загрузки животных с учетом фильтров
+            function loadAnimals() {
+                // Показываем индикатор загрузки
+                animalsContainer.innerHTML = '<div class="loading-indicator">Загрузка данных...</div>';
+                
+                // Собираем параметры фильтров
+                const breedId = breedFilter.value;
+                const gender = genderFilter.value;
+                const healthStatus = healthFilter.value;
+                const name = nameFilter.value;
+                
+                let url = '/api/employee/animals';
+                const params = [];
+                
+                if (breedId) {
+                    params.push(`breedId=${encodeURIComponent(breedId)}`);
+                }
+                
+                if (gender) {
+                    params.push(`gender=${encodeURIComponent(gender)}`);
+                }
+                
+                if (healthStatus) {
+                    params.push(`healthStatus=${encodeURIComponent(healthStatus)}`);
+                }
+                
+                if (name) {
+                    params.push(`name=${encodeURIComponent(name)}`);
+                }
+                
+                if (params.length > 0) {
+                    url += '?' + params.join('&');
+                }
+                
+                apiRequest(
+                    url,
+                    'GET',
+                    null,
+                    (data) => {
+                        // Очищаем контейнер
+                        animalsContainer.innerHTML = '';
+                        
+                        if (data.length === 0) {
+                            animalsContainer.innerHTML = '<div class="no-data">Нет животных, соответствующих выбранным фильтрам</div>';
+                            return;
+                        }
+                        
+                        // Создаем карточки для каждого животного
+                        data.forEach(animal => {
+                            const animalCard = document.createElement('div');
+                            animalCard.className = 'animal-card';
+                            
+                            // Определяем CSS класс для карточки в зависимости от статуса здоровья
+                            if (animal.healthStatus) {
+                                switch (animal.healthStatus.toLowerCase()) {
+                                    case 'здоров':
+                                        animalCard.classList.add('animal-healthy');
+                                        break;
+                                    case 'требует внимания':
+                                        animalCard.classList.add('animal-needs-attention');
+                                        break;
+                                    case 'болен':
+                                        animalCard.classList.add('animal-sick');
+                                        break;
+                                    case 'выздоравливает':
+                                        animalCard.classList.add('animal-recovering');
+                                        break;
+                                }
+                            }
+                            
+                            // Определяем иконку в зависимости от пола
+                            let genderIcon = '';
+                            if (animal.gender === 'мужской') {
+                                genderIcon = '♂';
+                            } else if (animal.gender === 'женский') {
+                                genderIcon = '♀';
+                            }
+                            
+                            animalCard.innerHTML = `
+                                <div class="animal-image">
+                                    ${genderIcon}
+                                </div>
+                                <div class="animal-info">
+                                    <h3 class="animal-name">${animal.name}</h3>
+                                    <div class="animal-details">
+                                        <div class="animal-detail">
+                                            <span>Порода:</span> ${animal.breedName}
+                                        </div>
+                                        <div class="animal-detail">
+                                            <span>Возраст:</span> ${animal.age} лет
+                                        </div>
+                                        <div class="animal-detail">
+                                            <span>Пол:</span> ${formatGender(animal.gender)}
+                                        </div>
+                                        <div class="animal-detail">
+                                            <span>Владелец:</span> ${animal.ownerName}
+                                        </div>
+                                        <div class="animal-detail">
+                                            <span>Здоровье:</span> ${formatHealthStatus(animal.healthStatus || 'Не указано')}
+                                        </div>
+                                    </div>
+                                    <div class="animal-actions">
+                                        <button class="btn btn-info btn-sm" onclick="viewAnimal(${animal.id})">Подробнее</button>
+                                        <button class="btn btn-primary btn-sm" onclick="addHealthRecord(${animal.id})">Запись о здоровье</button>
+                                    </div>
+                                </div>
+                            `;
+                            
+                            animalsContainer.appendChild(animalCard);
+                        });
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки животных:', error);
+                        animalsContainer.innerHTML = '<div class="error-message">Не удалось загрузить список животных</div>';
+                    }
+                );
+            }
+            
+            // Функция для форматирования статуса здоровья
+            function formatHealthStatus(status) {
+                if (!status) return 'Не указано';
+                
+                let badgeClass = '';
+                let statusText = status;
+                
+                switch (status.toLowerCase()) {
+                    case 'здоров':
+                        badgeClass = 'badge-success';
+                        statusText = 'Здоров';
+                        break;
+                    case 'требует внимания':
+                        badgeClass = 'badge-warning';
+                        statusText = 'Требует внимания';
+                        break;
+                    case 'болен':
+                        badgeClass = 'badge-danger';
+                        statusText = 'Болен';
+                        break;
+                    case 'выздоравливает':
+                        badgeClass = 'badge-info';
+                        statusText = 'Выздоравливает';
+                        break;
+                }
+                
+                return `<span class="badge ${badgeClass}">${statusText}</span>`;
+            }
+            
+            // Функция для просмотра детальной информации о животном
+            window.viewAnimal = function(animalId) {
+                apiRequest(
+                    `/api/employee/animals/${animalId}`,
+                    'GET',
+                    null,
+                    (animal) => {
+                        const viewAnimalContent = document.getElementById('view-animal-content');
+                        
+                        // Получаем историю здоровья животного
+                        apiRequest(
+                            `/api/employee/animals/${animalId}/health-records`,
+                            'GET',
+                            null,
+                            (healthRecords) => {
+                                // Форматируем родословную, если она есть
+                                let ancestryHtml = '<p>Нет данных о родословной</p>';
+                                if (animal.ancestry) {
+                                    try {
+                                        const ancestry = typeof animal.ancestry === 'string' ? JSON.parse(animal.ancestry) : animal.ancestry;
+                                        ancestryHtml = '<ul>';
+                                        
+                                        if (ancestry.mother) {
+                                            ancestryHtml += `<li><strong>Мать:</strong> ${ancestry.mother.name} (${ancestry.mother.breed})</li>`;
+                                        }
+                                        
+                                        if (ancestry.father) {
+                                            ancestryHtml += `<li><strong>Отец:</strong> ${ancestry.father.name} (${ancestry.father.breed})</li>`;
+                                        }
+                                        
+                                        ancestryHtml += '</ul>';
+                                    } catch (e) {
+                                        console.error('Ошибка при парсинге родословной:', e);
+                                        ancestryHtml = '<p>Ошибка при чтении данных о родословной</p>';
+                                    }
+                                }
+                                
+                                // Форматируем историю здоровья
+                                let healthHistoryHtml = '<p>Нет записей о здоровье</p>';
+                                if (healthRecords && healthRecords.length > 0) {
+                                    healthHistoryHtml = `
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Дата</th>
+                                                    <th>Тип</th>
+                                                    <th>Статус</th>
+                                                    <th>Описание</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                    `;
+                                    
+                                    healthRecords.forEach(record => {
+                                        healthHistoryHtml += `
+                                            <tr>
+                                                <td>${formatDate(record.date)}</td>
+                                                <td>${record.type}</td>
+                                                <td>${formatHealthStatus(record.status)}</td>
+                                                <td>${record.description}</td>
+                                            </tr>
+                                        `;
+                                    });
+                                    
+                                    healthHistoryHtml += `
+                                            </tbody>
+                                        </table>
+                                    `;
+                                }
+                                
+                                // Собираем всю информацию в единый блок
+                                viewAnimalContent.innerHTML = `
+                                    <div class="animal-detail-view">
+                                        <div class="animal-header">
+                                            <h3>${animal.name}</h3>
+                                            <div class="animal-status">${formatHealthStatus(animal.healthStatus || 'Не указано')}</div>
+                                        </div>
+                                        
+                                        <div class="animal-info-section">
+                                            <h4>Общая информация</h4>
+                                            <div class="animal-details">
+                                                <p><strong>Порода:</strong> ${animal.breedName}</p>
+                                                <p><strong>Возраст:</strong> ${animal.age} лет</p>
+                                                <p><strong>Пол:</strong> ${formatGender(animal.gender)}</p>
+                                                <p><strong>Владелец:</strong> ${animal.ownerName}</p>
+                                                <p><strong>Внешний вид:</strong> ${animal.appearance || 'Нет описания'}</p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="animal-info-section">
+                                            <h4>Родословная</h4>
+                                            ${ancestryHtml}
+                                        </div>
+                                        
+                                        <div class="animal-info-section">
+                                            <h4>История здоровья</h4>
+                                            ${healthHistoryHtml}
+                                        </div>
+                                        
+                                        <div class="animal-actions">
+                                            <button class="btn btn-primary" onclick="addHealthRecord(${animal.id})">Добавить запись о здоровье</button>
+                                        </div>
+                                    </div>
+                                `;
+                                
+                                showModal('view-animal-modal');
+                            },
+                            (error) => {
+                                console.error('Ошибка загрузки истории здоровья:', error);
+                                showError('Не удалось загрузить историю здоровья животного');
+                            }
+                        );
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки информации о животном:', error);
+                        showError('Не удалось загрузить информацию о животном');
+                    }
+                );
+            }
+            
+            // Функция для открытия модального окна добавления записи о здоровье
+            window.addHealthRecord = function(animalId) {
+                // Сбрасываем форму
+                document.getElementById('add-health-record-form').reset();
+                
+                // Устанавливаем идентификатор животного
+                document.getElementById('health-record-animal-id').value = animalId;
+                
+                // Показываем модальное окно
+                showModal('add-health-record-modal');
+            }
+            
+            // Обработчик нажатия на кнопку отправки формы добавления записи о здоровье
+            submitHealthRecordBtn.addEventListener('click', function() {
+                const animalId = document.getElementById('health-record-animal-id').value;
+                const type = document.getElementById('health-record-type').value;
+                const status = document.getElementById('health-record-status').value;
+                const description = document.getElementById('health-record-description').value;
+                const prescriptions = document.getElementById('health-record-prescriptions').value;
+                
+                // Проверяем обязательные поля
+                if (!type || !status || !description) {
+                    showError('Пожалуйста, заполните все обязательные поля');
+                    return;
+                }
+                
+                // Отправляем запрос на добавление записи о здоровье
+                apiRequest(
+                    `/api/employee/animals/${animalId}/health-records`,
+                    'POST',
+                    {
+                        type,
+                        status,
+                        description,
+                        prescriptions
+                    },
+                    (data) => {
+                        hideModal('add-health-record-modal');
+                        showSuccess('Запись о здоровье успешно добавлена');
+                        
+                        // Обновляем список животных, чтобы отразить новый статус здоровья
+                        loadAnimals();
+                    },
+                    (error) => {
+                        console.error('Ошибка добавления записи о здоровье:', error);
+                        showError(error.message || 'Не удалось добавить запись о здоровье');
+                    }
+                );
+            });
+            
+            // Обработчик нажатия на кнопку применения фильтров
+            applyFiltersBtn.addEventListener('click', function() {
+                loadAnimals();
+            });
+            
+            // Обработчик нажатия на кнопку сброса фильтров
+            resetFiltersBtn.addEventListener('click', function() {
+                breedFilter.value = '';
+                genderFilter.value = '';
+                healthFilter.value = '';
+                nameFilter.value = '';
+                loadAnimals();
+            });
+            
+            // Обработчик нажатия на ссылку выхода
+            document.getElementById('logout-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+        });
+    </script>
+</body>
+</html>

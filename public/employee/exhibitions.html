@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Выставки</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/employee/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/employee/animals" class="nav-link">Мои животные</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/employee/examinations" class="nav-link">Осмотры</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/employee/exhibitions" class="nav-link">Выставки</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-link">Выход</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container" style="padding-top: 20px;">
+        <h1>Выставки</h1>
+        <div id="alert-container"></div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="upcoming">Предстоящие выставки</div>
+            <div class="tab" data-tab="past">Прошедшие выставки</div>
+            <div class="tab" data-tab="add">Добавить выставку</div>
+        </div>
+        
+        <div class="tab-content" id="upcoming-tab">
+            <h2>Предстоящие выставки</h2>
+            <div class="exhibitions-list" id="upcoming-exhibitions">
+                <p class="loading-placeholder">Загрузка данных...</p>
+            </div>
+        </div>
+        
+        <div class="tab-content hidden" id="past-tab">
+            <h2>Прошедшие выставки</h2>
+            <div class="exhibitions-list" id="past-exhibitions">
+                <p class="loading-placeholder">Загрузка данных...</p>
+            </div>
+        </div>
+        
+        <div class="tab-content hidden" id="add-tab">
+            <h2>Добавить новую выставку</h2>
+            <div class="card">
+                <form id="add-exhibition-form">
+                    <div class="form-group">
+                        <label for="exhibition-name">Название выставки:</label>
+                        <input type="text" class="form-control" id="exhibition-name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="exhibition-date">Дата проведения:</label>
+                        <input type="date" class="form-control" id="exhibition-date" name="date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="exhibition-location">Место проведения:</label>
+                        <input type="text" class="form-control" id="exhibition-location" name="location" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="exhibition-description">Описание:</label>
+                        <textarea class="form-control" id="exhibition-description" name="description" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-primary" id="add-exhibition-btn">Добавить выставку</button>
+                        <button type="button" class="btn btn-secondary" id="reset-exhibition-form-btn">Сбросить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно просмотра выставки -->
+    <div id="view-exhibition-modal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2 class="modal-title">Информация о выставке</h2>
+                <span class="close" onclick="hideModal('view-exhibition-modal')">&times;</span>
+            </div>
+            <div class="modal-body" id="view-exhibition-content">
+                <!-- Содержимое будет заполнено динамически -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('view-exhibition-modal')">Закрыть</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно регистрации участника выставки -->
+    <div id="register-participant-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Регистрация животного на выставку</h2>
+                <span class="close" onclick="hideModal('register-participant-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="register-participant-form">
+                    <input type="hidden" id="exhibition-id" name="exhibitionId">
+                    
+                    <div class="form-group">
+                        <label for="animal-select">Животное:</label>
+                        <select class="form-control" id="animal-select" name="animalId" required>
+                            <option value="">Выберите животное</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="participant-notes">Примечания:</label>
+                        <textarea class="form-control" id="participant-notes" name="notes" rows="4"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('register-participant-modal')">Отмена</button>
+                <button class="btn btn-primary" id="submit-participant-btn">Зарегистрировать</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно для указания результатов выставки -->
+    <div id="add-results-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Добавление результата участия</h2>
+                <span class="close" onclick="hideModal('add-results-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="add-results-form">
+                    <input type="hidden" id="participant-id" name="participantId">
+                    
+                    <div class="form-group">
+                        <label for="result-place">Место:</label>
+                        <select class="form-control" id="result-place" name="place">
+                            <option value="">Выберите место</option>
+                            <option value="1">1 место</option>
+                            <option value="2">2 место</option>
+                            <option value="3">3 место</option>
+                            <option value="Участник">Участник</option>
+                            <option value="Не участвовал">Не участвовал</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="result-award">Награда:</label>
+                        <input type="text" class="form-control" id="result-award" name="award">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="result-comments">Комментарии:</label>
+                        <textarea class="form-control" id="result-comments" name="comments" rows="4"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('add-results-modal')">Отмена</button>
+                <button class="btn btn-primary" id="submit-results-btn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем авторизацию
+            checkAuth('сотрудник');
+            
+            const upcomingExhibitions = document.getElementById('upcoming-exhibitions');
+            const pastExhibitions = document.getElementById('past-exhibitions');
+            const addExhibitionBtn = document.getElementById('add-exhibition-btn');
+            const resetExhibitionFormBtn = document.getElementById('reset-exhibition-form-btn');
+            const submitParticipantBtn = document.getElementById('submit-participant-btn');
+            const submitResultsBtn = document.getElementById('submit-results-btn');
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            // Загружаем списки выставок
+            loadUpcomingExhibitions();
+            loadPastExhibitions();
+            
+            // Обработчик переключения вкладок
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Удаляем класс active у всех вкладок
+                    tabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Скрываем все содержимое вкладок
+                    tabContents.forEach(content => content.classList.add('hidden'));
+                    
+                    // Добавляем класс active к выбранной вкладке
+                    this.classList.add('active');
+                    
+                    // Показываем содержимое выбранной вкладки
+                    document.getElementById(`${tabId}-tab`).classList.remove('hidden');
+                });
+            });
+            
+            // Функция для загрузки предстоящих выставок
+            function loadUpcomingExhibitions() {
+                apiRequest(
+                    '/api/employee/exhibitions/upcoming',
+                    'GET',
+                    null,
+                    (data) => {
+                        // Очищаем контейнер
+                        upcomingExhibitions.innerHTML = '';
+                        
+                        if (data.length === 0) {
+                            upcomingExhibitions.innerHTML = '<p>Нет предстоящих выставок</p>';
+                            return;
+                        }
+                        
+                        // Создаем карточки для каждой выставки
+                        data.forEach(exhibition => {
+                            const exhibitionCard = document.createElement('div');
+                            exhibitionCard.className = 'exhibition-card';
+                            
+                            exhibitionCard.innerHTML = `
+                                <h3 class="exhibition-name">${exhibition.name}</h3>
+                                <div class="exhibition-details">
+                                    <p><strong>Дата:</strong> ${formatDate(exhibition.date)}</p>
+                                    <p><strong>Место проведения:</strong> ${exhibition.location}</p>
+                                    <p><strong>Количество участников:</strong> ${exhibition.participantsCount || 0}</p>
+                                </div>
+                                <div class="exhibition-actions">
+                                    <button class="btn btn-info" onclick="viewExhibition(${exhibition.id})">Подробнее</button>
+                                    <button class="btn btn-primary" onclick="registerParticipant(${exhibition.id})">Зарегистрировать участника</button>
+                                </div>
+                            `;
+                            
+                            upcomingExhibitions.appendChild(exhibitionCard);
+                        });
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки предстоящих выставок:', error);
+                        upcomingExhibitions.innerHTML = '<p class="error-message">Не удалось загрузить предстоящие выставки</p>';
+                    }
+                );
+            }
+            
+            // Функция для загрузки прошедших выставок
+            function loadPastExhibitions() {
+                apiRequest(
+                    '/api/employee/exhibitions/past',
+                    'GET',
+                    null,
+                    (data) => {
+                        // Очищаем контейнер
+                        pastExhibitions.innerHTML = '';
+                        
+                        if (data.length === 0) {
+                            pastExhibitions.innerHTML = '<p>Нет прошедших выставок</p>';
+                            return;
+                        }
+                        
+                        // Создаем карточки для каждой выставки
+                        data.forEach(exhibition => {
+                            const exhibitionCard = document.createElement('div');
+                            exhibitionCard.className = 'exhibition-card';
+                            
+                            exhibitionCard.innerHTML = `
+                                <h3 class="exhibition-name">${exhibition.name}</h3>
+                                <div class="exhibition-details">
+                                    <p><strong>Дата:</strong> ${formatDate(exhibition.date)}</p>
+                                    <p><strong>Место проведения:</strong> ${exhibition.location}</p>
+                                    <p><strong>Количество участников:</strong> ${exhibition.participantsCount || 0}</p>
+                                </div>
+                                <div class="exhibition-actions">
+                                    <button class="btn btn-info" onclick="viewExhibition(${exhibition.id})">Результаты</button>
+                                </div>
+                            `;
+                            
+                            pastExhibitions.appendChild(exhibitionCard);
+                        });
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки прошедших выставок:', error);
+                        pastExhibitions.innerHTML = '<p class="error-message">Не удалось загрузить прошедшие выставки</p>';
+                    }
+                );
+            }
+            
+            // Функция для просмотра информации о выставке
+            window.viewExhibition = function(exhibitionId) {
+                apiRequest(
+                    `/api/employee/exhibitions/${exhibitionId}`,
+                    'GET',
+                    null,
+                    (exhibition) => {
+                        const viewExhibitionContent = document.getElementById('view-exhibition-content');
+                        
+                        // Определяем, прошла ли выставка
+                        const exhibitionDate = new Date(exhibition.date);
+                        const now = new Date();
+                        const isPast = exhibitionDate < now;
+                        
+                        // Формируем таблицу участников
+                        let participantsHtml = '<p>Нет зарегистрированных участников</p>';
+                        if (exhibition.participants && exhibition.participants.length > 0) {
+                            participantsHtml = `
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Животное</th>
+                                            <th>Порода</th>
+                                            <th>Владелец</th>
+                                            <th>Результат</th>
+                                            <th>Награда</th>
+                                            ${isPast ? '<th>Действия</th>' : ''}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                            `;
+                            
+                            exhibition.participants.forEach(participant => {
+                                participantsHtml += `
+                                    <tr>
+                                        <td>${participant.animalName}</td>
+                                        <td>${participant.breedName}</td>
+                                        <td>${participant.ownerName}</td>
+                                        <td>${participant.place || '-'}</td>
+                                        <td>${participant.award || '-'}</td>
+                                        ${isPast ? `
+                                            <td>
+                                                <button class="btn btn-primary btn-sm" onclick="addResults(${participant.id})">
+                                                    ${participant.place ? 'Изменить результат' : 'Добавить результат'}
+                                                </button>
+                                            </td>
+                                        ` : ''}
+                                    </tr>
+                                `;
+                            });
+                            
+                            participantsHtml += `
+                                    </tbody>
+                                </table>
+                            `;
+                        }
+                        
+                        // Собираем всю информацию в единый блок
+                        viewExhibitionContent.innerHTML = `
+                            <div class="exhibition-detail-view">
+                                <h3>${exhibition.name}</h3>
+                                <div class="exhibition-info">
+                                    <p><strong>Дата проведения:</strong> ${formatDate(exhibition.date)}</p>
+                                    <p><strong>Место проведения:</strong> ${exhibition.location}</p>
+                                    <p><strong>Описание:</strong> ${exhibition.description || 'Нет описания'}</p>
+                                </div>
+                                
+                                <div class="participants-section">
+                                    <h4>Участники</h4>
+                                    ${participantsHtml}
+                                </div>
+                                
+                                ${!isPast ? `
+                                    <div class="exhibition-actions">
+                                        <button class="btn btn-primary" onclick="registerParticipant(${exhibition.id})">Зарегистрировать участника</button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                        
+                        showModal('view-exhibition-modal');
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки информации о выставке:', error);
+                        showError('Не удалось загрузить информацию о выставке');
+                    }
+                );
+            }
+            
+            // Функция для открытия модального окна регистрации участника выставки
+            window.registerParticipant = function(exhibitionId) {
+                // Сбрасываем форму
+                document.getElementById('register-participant-form').reset();
+                
+                // Устанавливаем ID выставки
+                document.getElementById('exhibition-id').value = exhibitionId;
+                
+                // Загружаем список животных для выпадающего списка
+                apiRequest(
+                    '/api/employee/animals',
+                    'GET',
+                    null,
+                    (data) => {
+                        const animalSelect = document.getElementById('animal-select');
+                        
+                        // Очищаем текущие опции
+                        animalSelect.innerHTML = '<option value="">Выберите животное</option>';
+                        
+                        // Добавляем опции для каждого животного
+                        data.forEach(animal => {
+                            const option = document.createElement('option');
+                            option.value = animal.id;
+                            option.textContent = `${animal.name} (${animal.breedName}, владелец: ${animal.ownerName})`;
+                            animalSelect.appendChild(option);
+                        });
+                        
+                        showModal('register-participant-modal');
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки списка животных:', error);
+                        showError('Не удалось загрузить список животных');
+                    }
+                );
+            }
+            
+            // Функция для открытия модального окна добавления результатов участия
+            window.addResults = function(participantId) {
+                // Сбрасываем форму
+                document.getElementById('add-results-form').reset();
+                
+                // Устанавливаем ID участника
+                document.getElementById('participant-id').value = participantId;
+                
+                // Загружаем текущие результаты участника, если есть
+                apiRequest(
+                    `/api/employee/exhibitions/participants/${participantId}`,
+                    'GET',
+                    null,
+                    (participant) => {
+                        if (participant.place) {
+                            document.getElementById('result-place').value = participant.place;
+                        }
+                        
+                        if (participant.award) {
+                            document.getElementById('result-award').value = participant.award;
+                        }
+                        
+                        if (participant.comments) {
+                            document.getElementById('result-comments').value = participant.comments;
+                        }
+                        
+                        showModal('add-results-modal');
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки данных участника:', error);
+                        showError('Не удалось загрузить данные участника');
+                        showModal('add-results-modal');
+                    }
+                );
+            }
+            
+            // Обработчик нажатия на кнопку добавления выставки
+            addExhibitionBtn.addEventListener('click', function() {
+                const name = document.getElementById('exhibition-name').value;
+                const date = document.getElementById('exhibition-date').value;
+                const location = document.getElementById('exhibition-location').value;
+                const description = document.getElementById('exhibition-description').value;
+                
+                // Проверяем обязательные поля
+                if (!name || !date || !location) {
+                    showError('Пожалуйста, заполните все обязательные поля');
+                    return;
+                }
+                
+                // Отправляем запрос на создание выставки
+                apiRequest(
+                    '/api/employee/exhibitions',
+                    'POST',
+                    {
+                        name,
+                        date,
+                        location,
+                        description
+                    },
+                    (data) => {
+                        showSuccess('Выставка успешно добавлена');
+                        document.getElementById('add-exhibition-form').reset();
+                        
+                        // Обновляем списки выставок
+                        loadUpcomingExhibitions();
+                        
+                        // Переключаемся на вкладку предстоящих выставок
+                        document.querySelector('.tab[data-tab="upcoming"]').click();
+                    },
+                    (error) => {
+                        console.error('Ошибка создания выставки:', error);
+                        showError(error.message || 'Не удалось создать выставку');
+                    }
+                );
+            });
+            
+            // Обработчик нажатия на кнопку сброса формы
+            resetExhibitionFormBtn.addEventListener('click', function() {
+                document.getElementById('add-exhibition-form').reset();
+            });
+            
+            // Обработчик нажатия на кнопку регистрации участника
+            submitParticipantBtn.addEventListener('click', function() {
+                const exhibitionId = document.getElementById('exhibition-id').value;
+                const animalId = document.getElementById('animal-select').value;
+                const notes = document.getElementById('participant-notes').value;
+                
+                // Проверяем обязательные поля
+                if (!exhibitionId || !animalId) {
+                    showError('Пожалуйста, выберите животное');
+                    return;
+                }
+                
+                // Отправляем запрос на регистрацию участника
+                apiRequest(
+                    '/api/employee/exhibitions/participants',
+                    'POST',
+                    {
+                        exhibitionId,
+                        animalId,
+                        notes
+                    },
+                    (data) => {
+                        hideModal('register-participant-modal');
+                        showSuccess('Участник успешно зарегистрирован');
+                        
+                        // Обновляем информацию о выставке
+                        viewExhibition(exhibitionId);
+                        
+                        // Обновляем списки выставок
+                        loadUpcomingExhibitions();
+                        loadPastExhibitions();
+                    },
+                    (error) => {
+                        console.error('Ошибка регистрации участника:', error);
+                        showError(error.message || 'Не удалось зарегистрировать участника');
+                    }
+                );
+            });
+            
+            // Обработчик нажатия на кнопку сохранения результатов
+            submitResultsBtn.addEventListener('click', function() {
+                const participantId = document.getElementById('participant-id').value;
+                const place = document.getElementById('result-place').value;
+                const award = document.getElementById('result-award').value;
+                const comments = document.getElementById('result-comments').value;
+                
+                // Отправляем запрос на сохранение результатов
+                apiRequest(
+                    `/api/employee/exhibitions/participants/${participantId}/results`,
+                    'POST',
+                    {
+                        place,
+                        award,
+                        comments
+                    },
+                    (data) => {
+                        hideModal('add-results-modal');
+                        showSuccess('Результаты успешно сохранены');
+                        
+                        // Перезагрузим текущую выставку, чтобы обновить результаты
+                        apiRequest(
+                            `/api/employee/exhibitions/participants/${participantId}`,
+                            'GET',
+                            null,
+                            (participant) => {
+                                viewExhibition(participant.exhibitionId);
+                            },
+                            (error) => {
+                                console.error('Ошибка загрузки данных участника:', error);
+                            }
+                        );
+                    },
+                    (error) => {
+                        console.error('Ошибка сохранения результатов:', error);
+                        showError(error.message || 'Не удалось сохранить результаты');
+                    }
+                );
+            });
+            
+            // Обработчик нажатия на ссылку выхода
+            document.getElementById('logout-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+        });
+    </script>
+</body>
+</html>

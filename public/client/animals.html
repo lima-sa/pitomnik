@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Мои животные</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/client/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/client/profile" class="nav-link">Профиль</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/client/requests" class="nav-link">Мои заявки</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/client/animals" class="nav-link">Мои животные</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-link">Выход</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container" style="padding-top: 20px;">
+        <h1>Мои животные</h1>
+        <div id="alert-container"></div>
+        
+        <div id="animals-container">
+            <!-- Будет заполнено динамически -->
+            <div class="card">
+                <p>Загрузка данных...</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно просмотра животного -->
+    <div id="view-animal-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Информация о животном</h2>
+                <span class="close" onclick="hideModal('view-animal-modal')">&times;</span>
+            </div>
+            <div class="modal-body" id="view-animal-content">
+                <!-- Содержимое будет заполнено динамически -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="hideModal('view-animal-modal')">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем авторизацию
+            checkAuth('клиент');
+            
+            const animalsContainer = document.getElementById('animals-container');
+            
+            // Загружаем список животных
+            loadAnimals();
+            
+            // Функция для загрузки списка животных
+            function loadAnimals() {
+                apiRequest(
+                    '/api/client/animals',
+                    'GET',
+                    null,
+                    (data) => {
+                        // Очищаем контейнер
+                        animalsContainer.innerHTML = '';
+                        
+                        if (data.length === 0) {
+                            animalsContainer.innerHTML = `
+                                <div class="card">
+                                    <p>У вас пока нет животных. Вы можете оформить <a href="/client/requests">заявку</a> на приобретение животного.</p>
+                                </div>
+                            `;
+                            return;
+                        }
+                        
+                        // Создаем карточки для каждого животного
+                        data.forEach(animal => {
+                            const animalCard = document.createElement('div');
+                            animalCard.className = 'animal-card';
+                            
+                            // Определяем иконку в зависимости от пола
+                            let genderIcon = '';
+                            if (animal.gender === 'мужской') {
+                                genderIcon = '♂';
+                            } else if (animal.gender === 'женский') {
+                                genderIcon = '♀';
+                            }
+                            
+                            animalCard.innerHTML = `
+                                <div class="animal-image">
+                                    ${genderIcon}
+                                </div>
+                                <div class="animal-info">
+                                    <h3 class="animal-name">${animal.name}</h3>
+                                    <div class="animal-details">
+                                        <div class="animal-detail">
+                                            <span>Порода:</span> ${animal.breedName}
+                                        </div>
+                                        <div class="animal-detail">
+                                            <span>Возраст:</span> ${animal.age} лет
+                                        </div>
+                                        <div class="animal-detail">
+                                            <span>Пол:</span> ${formatGender(animal.gender)}
+                                        </div>
+                                        <div class="animal-detail">
+                                            <span>Ветеринар:</span> ${animal.vetName}
+                                        </div>
+                                    </div>
+                                    <div style="margin-top: 10px;">
+                                        <button class="btn btn-info btn-sm" onclick="viewAnimal(${animal.id})">Подробнее</button>
+                                    </div>
+                                </div>
+                            `;
+                            
+                            animalsContainer.appendChild(animalCard);
+                        });
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки животных:', error);
+                        animalsContainer.innerHTML = `
+                            <div class="card">
+                                <p>Не удалось загрузить список животных. Пожалуйста, попробуйте позже.</p>
+                            </div>
+                        `;
+                    }
+                );
+            }
+            
+            // Функция для просмотра информации о животном
+            window.viewAnimal = function(animalId) {
+                apiRequest(
+                    `/api/client/animals/${animalId}`,
+                    'GET',
+                    null,
+                    (data) => {
+                        const viewAnimalContent = document.getElementById('view-animal-content');
+                        
+                        // Создаем HTML-разметку для отображения информации о животном
+                        let exhibitionsHtml = '<p>Нет данных об участии в выставках</p>';
+                        if (data.exhibitions && data.exhibitions.length > 0) {
+                            exhibitionsHtml = `
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Название выставки</th>
+                                            <th>Дата</th>
+                                            <th>Место проведения</th>
+                                            <th>Награда</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                            `;
+                            
+                            data.exhibitions.forEach(exhibition => {
+                                exhibitionsHtml += `
+                                    <tr>
+                                        <td>${exhibition.name}</td>
+                                        <td>${formatDate(exhibition.date)}</td>
+                                        <td>${exhibition.location}</td>
+                                        <td>${exhibition.award || '-'}</td>
+                                    </tr>
+                                `;
+                            });
+                            
+                            exhibitionsHtml += `
+                                    </tbody>
+                                </table>
+                            `;
+                        }
+                        
+                        // Форматируем родословную, если она есть
+                        let ancestryHtml = '<p>Нет данных о родословной</p>';
+                        if (data.ancestry) {
+                            try {
+                                const ancestry = typeof data.ancestry === 'string' ? JSON.parse(data.ancestry) : data.ancestry;
+                                ancestryHtml = '<ul>';
+                                
+                                if (ancestry.mother) {
+                                    ancestryHtml += `<li><strong>Мать:</strong> ${ancestry.mother.name} (${ancestry.mother.breed})</li>`;
+                                }
+                                
+                                if (ancestry.father) {
+                                    ancestryHtml += `<li><strong>Отец:</strong> ${ancestry.father.name} (${ancestry.father.breed})</li>`;
+                                }
+                                
+                                ancestryHtml += '</ul>';
+                            } catch (e) {
+                                console.error('Ошибка при парсинге родословной:', e);
+                                ancestryHtml = '<p>Ошибка при чтении данных о родословной</p>';
+                            }
+                        }
+                        
+                        viewAnimalContent.innerHTML = `
+                            <div>
+                                <h3>${data.name}</h3>
+                                <div class="animal-details">
+                                    <p><strong>Порода:</strong> ${data.breedName}</p>
+                                    <p><strong>Возраст:</strong> ${data.age} лет</p>
+                                    <p><strong>Пол:</strong> ${formatGender(data.gender)}</p>
+                                    <p><strong>Внешний вид:</strong> ${data.appearance || 'Нет описания'}</p>
+                                    <p><strong>Ветеринар:</strong> ${data.vetName}</p>
+                                </div>
+                                
+                                <div style="margin-top: 20px;">
+                                    <h4>Родословная</h4>
+                                    ${ancestryHtml}
+                                </div>
+                                
+                                <div style="margin-top: 20px;">
+                                    <h4>Участие в выставках</h4>
+                                    ${exhibitionsHtml}
+                                </div>
+                            </div>
+                        `;
+                        
+                        showModal('view-animal-modal');
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки информации о животном:', error);
+                        showError('Не удалось загрузить информацию о животном');
+                    }
+                );
+            }
+            
+            // Обработчик нажатия на ссылку выхода
+            document.getElementById('logout-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+        });
+    </script>
+</body>
+</html>

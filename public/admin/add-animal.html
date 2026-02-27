@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Добавление животного</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/admin/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/employees" class="nav-link">Сотрудники</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/clients" class="nav-link">Клиенты</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/animals" class="nav-link">Животные</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/breeds" class="nav-link">Породы</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/positions" class="nav-link">Должности</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/requests" class="nav-link">Заявки</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-link">Выход</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container" style="padding-top: 20px;">
+        <h1>Добавление нового животного</h1>
+        <div id="alert-container"></div>
+        
+        <div class="card">
+            <form id="add-animal-form">
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="name">Кличка животного:</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="breedId">Порода:</label>
+                        <select class="form-control" id="breedId" name="breedId" required>
+                            <option value="">Выберите породу</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group col-md-4">
+                        <label for="gender">Пол:</label>
+                        <select class="form-control" id="gender" name="gender" required>
+                            <option value="">Выберите пол</option>
+                            <option value="мужской">Мужской</option>
+                            <option value="женский">Женский</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="age">Возраст (лет):</label>
+                        <input type="number" class="form-control" id="age" name="age" min="0" required>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="healthStatus">Статус здоровья:</label>
+                        <select class="form-control" id="healthStatus" name="healthStatus" required>
+                            <option value="">Выберите статус</option>
+                            <option value="здоров">Здоров</option>
+                            <option value="требует внимания">Требует внимания</option>
+                            <option value="болен">Болен</option>
+                            <option value="выздоравливает">Выздоравливает</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="appearance">Внешний вид:</label>
+                    <textarea class="form-control" id="appearance" name="appearance" rows="3"></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="clientId">Владелец:</label>
+                        <select class="form-control" id="clientId" name="clientId" required>
+                            <option value="">Выберите владельца</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="vetId">Ветеринар:</label>
+                        <select class="form-control" id="vetId" name="vetId" required>
+                            <option value="">Выберите ветеринара</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <h3>Родословная</h3>
+                    <p>Если известно, укажите информацию о родителях животного.</p>
+                    
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <h4>Мать</h4>
+                            <div class="form-group">
+                                <label for="motherName">Кличка матери:</label>
+                                <input type="text" class="form-control" id="motherName" name="motherName">
+                            </div>
+                            <div class="form-group">
+                                <label for="motherBreed">Порода матери:</label>
+                                <input type="text" class="form-control" id="motherBreed" name="motherBreed">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group col-md-6">
+                            <h4>Отец</h4>
+                            <div class="form-group">
+                                <label for="fatherName">Кличка отца:</label>
+                                <input type="text" class="form-control" id="fatherName" name="fatherName">
+                            </div>
+                            <div class="form-group">
+                                <label for="fatherBreed">Порода отца:</label>
+                                <input type="text" class="form-control" id="fatherBreed" name="fatherBreed">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" id="submit-animal-btn" class="btn btn-primary">Добавить животное</button>
+                    <button type="button" id="reset-form-btn" class="btn btn-secondary">Сбросить</button>
+                    <a href="/admin/animals" class="btn btn-link">Вернуться к списку</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем авторизацию
+            checkAuth('администратор');
+            
+            const breedSelect = document.getElementById('breedId');
+            const clientSelect = document.getElementById('clientId');
+            const vetSelect = document.getElementById('vetId');
+            const submitAnimalBtn = document.getElementById('submit-animal-btn');
+            const resetFormBtn = document.getElementById('reset-form-btn');
+            
+            // Загружаем списки пород, клиентов и ветеринаров
+            loadBreeds();
+            loadClients();
+            loadVets();
+            
+            // Функция для загрузки списка пород
+            function loadBreeds() {
+                apiRequest(
+                    '/api/breeds',
+                    'GET',
+                    null,
+                    (data) => {
+                        populateSelect(breedSelect, data, 'Выберите породу');
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки пород:', error);
+                        showError('Не удалось загрузить список пород');
+                    }
+                );
+            }
+            
+            // Функция для загрузки списка клиентов
+            function loadClients() {
+                apiRequest(
+                    '/api/admin/clients',
+                    'GET',
+                    null,
+                    (data) => {
+                        // Преобразуем данные для выпадающего списка
+                        const clients = data.map(client => ({
+                            id: client.id,
+                            name: client.fullName
+                        }));
+                        
+                        populateSelect(clientSelect, clients, 'Выберите владельца');
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки клиентов:', error);
+                        showError('Не удалось загрузить список клиентов');
+                    }
+                );
+            }
+            
+            // Функция для загрузки списка ветеринаров
+            function loadVets() {
+                apiRequest(
+                    '/api/admin/employees?positionType=ветеринар',
+                    'GET',
+                    null,
+                    (data) => {
+                        // Преобразуем данные для выпадающего списка
+                        const vets = data.map(vet => ({
+                            id: vet.id,
+                            name: vet.fullName
+                        }));
+                        
+                        populateSelect(vetSelect, vets, 'Выберите ветеринара');
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки ветеринаров:', error);
+                        showError('Не удалось загрузить список ветеринаров');
+                    }
+                );
+            }
+            
+            // Обработчик нажатия на кнопку добавления животного
+            submitAnimalBtn.addEventListener('click', function() {
+                // Собираем данные формы
+                const name = document.getElementById('name').value;
+                const breedId = document.getElementById('breedId').value;
+                const gender = document.getElementById('gender').value;
+                const age = document.getElementById('age').value;
+                const healthStatus = document.getElementById('healthStatus').value;
+                const appearance = document.getElementById('appearance').value;
+                const clientId = document.getElementById('clientId').value;
+                const vetId = document.getElementById('vetId').value;
+                
+                // Собираем данные о родословной
+                const motherName = document.getElementById('motherName').value;
+                const motherBreed = document.getElementById('motherBreed').value;
+                const fatherName = document.getElementById('fatherName').value;
+                const fatherBreed = document.getElementById('fatherBreed').value;
+                
+                // Создаем объект с родословной, если заполнены данные
+                let ancestry = null;
+                if (motherName || fatherName) {
+                    ancestry = {
+                        mother: motherName ? { name: motherName, breed: motherBreed } : null,
+                        father: fatherName ? { name: fatherName, breed: fatherBreed } : null
+                    };
+                }
+                
+                // Проверяем обязательные поля
+                if (!name || !breedId || !gender || !age || !healthStatus || !clientId || !vetId) {
+                    showError('Пожалуйста, заполните все обязательные поля');
+                    return;
+                }
+                
+                // Отправляем запрос на создание животного
+                apiRequest(
+                    '/api/admin/animals',
+                    'POST',
+                    {
+                        name,
+                        breedId,
+                        gender,
+                        age,
+                        healthStatus,
+                        appearance,
+                        clientId,
+                        vetId,
+                        ancestry: ancestry ? JSON.stringify(ancestry) : null
+                    },
+                    (data) => {
+                        showSuccess('Животное успешно добавлено');
+                        
+                        // Сбрасываем форму
+                        document.getElementById('add-animal-form').reset();
+                        
+                        // Предлагаем пользователю дальнейшие действия
+                        setTimeout(() => {
+                            if (confirm('Животное успешно добавлено. Хотите вернуться к списку животных?')) {
+                                window.location.href = '/admin/animals';
+                            }
+                        }, 1000);
+                    },
+                    (error) => {
+                        console.error('Ошибка добавления животного:', error);
+                        showError(error.message || 'Не удалось добавить животное');
+                    }
+                );
+            });
+            
+            // Обработчик нажатия на кнопку сброса формы
+            resetFormBtn.addEventListener('click', function() {
+                document.getElementById('add-animal-form').reset();
+            });
+            
+            // Обработчик нажатия на ссылку выхода
+            document.getElementById('logout-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Осмотры</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/employee/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/employee/animals" class="nav-link">Мои животные</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/employee/examinations" class="nav-link">Осмотры</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/employee/exhibitions" class="nav-link">Выставки</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-link">Выход</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container" style="padding-top: 20px;">
+        <h1>Осмотры животных</h1>
+        <div id="alert-container"></div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="upcoming">Предстоящие осмотры</div>
+            <div class="tab" data-tab="completed">Завершенные осмотры</div>
+            <div class="tab" data-tab="schedule">Запланировать осмотр</div>
+        </div>
+        
+        <div class="tab-content" id="upcoming-tab">
+            <h2>Предстоящие осмотры</h2>
+            <table class="table-striped table-hover" id="upcoming-exams-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Животное</th>
+                        <th>Порода</th>
+                        <th>Владелец</th>
+                        <th>Дата осмотра</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6">Загрузка данных...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="tab-content hidden" id="completed-tab">
+            <h2>Завершенные осмотры</h2>
+            <table class="table-striped table-hover" id="completed-exams-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Животное</th>
+                        <th>Порода</th>
+                        <th>Владелец</th>
+                        <th>Дата осмотра</th>
+                        <th>Результат</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="7">Загрузка данных...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="tab-content hidden" id="schedule-tab">
+            <h2>Запланировать осмотр</h2>
+            <div class="card">
+                <form id="schedule-exam-form">
+                    <div class="form-group">
+                        <label for="animal-select">Животное:</label>
+                        <select class="form-control" id="animal-select" name="animalId" required>
+                            <option value="">Выберите животное</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="exam-date">Дата осмотра:</label>
+                        <input type="date" class="form-control" id="exam-date" name="examDate" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="exam-time">Время осмотра:</label>
+                        <input type="time" class="form-control" id="exam-time" name="examTime" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="exam-notes">Примечания:</label>
+                        <textarea class="form-control" id="exam-notes" name="notes" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-primary" id="schedule-exam-btn">Запланировать</button>
+                        <button type="button" class="btn btn-secondary" id="reset-form-btn">Сбросить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно проведения осмотра -->
+    <div id="perform-exam-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Проведение осмотра</h2>
+                <span class="close" onclick="hideModal('perform-exam-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="perform-exam-form">
+                    <input type="hidden" id="exam-id" name="examId">
+                    
+                    <div class="animal-info-display" id="exam-animal-info">
+                        <!-- Информация о животном будет заполнена динамически -->
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="exam-status">Статус здоровья:</label>
+                        <select class="form-control" id="exam-status" name="status" required>
+                            <option value="">Выберите статус</option>
+                            <option value="здоров">Здоров</option>
+                            <option value="требует внимания">Требует внимания</option>
+                            <option value="болен">Болен</option>
+                            <option value="выздоравливает">Выздоравливает</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="exam-description">Описание результатов осмотра:</label>
+                        <textarea class="form-control" id="exam-description" name="description" rows="4" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="exam-prescriptions">Назначения:</label>
+                        <textarea class="form-control" id="exam-prescriptions" name="prescriptions" rows="4"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('perform-exam-modal')">Отмена</button>
+                <button class="btn btn-primary" id="submit-exam-btn">Сохранить результаты</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно просмотра результатов осмотра -->
+    <div id="view-exam-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Результаты осмотра</h2>
+                <span class="close" onclick="hideModal('view-exam-modal')">&times;</span>
+            </div>
+            <div class="modal-body" id="view-exam-content">
+                <!-- Содержимое будет заполнено динамически -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('view-exam-modal')">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем авторизацию
+            checkAuth('сотрудник');
+            
+            const upcomingExamsTable = document.getElementById('upcoming-exams-table');
+            const completedExamsTable = document.getElementById('completed-exams-table');
+            const animalSelect = document.getElementById('animal-select');
+            const scheduleExamBtn = document.getElementById('schedule-exam-btn');
+            const resetFormBtn = document.getElementById('reset-form-btn');
+            const submitExamBtn = document.getElementById('submit-exam-btn');
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            // Загружаем списки осмотров и животных
+            loadUpcomingExams();
+            loadCompletedExams();
+            loadAnimals();
+            
+            // Обработчик переключения вкладок
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Удаляем класс active у всех вкладок
+                    tabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Скрываем все содержимое вкладок
+                    tabContents.forEach(content => content.classList.add('hidden'));
+                    
+                    // Добавляем класс active к выбранной вкладке
+                    this.classList.add('active');
+                    
+                    // Показываем содержимое выбранной вкладки
+                    document.getElementById(`${tabId}-tab`).classList.remove('hidden');
+                });
+            });
+            
+            // Функция для загрузки предстоящих осмотров
+            function loadUpcomingExams() {
+                apiRequest(
+                    '/api/employee/examinations/upcoming',
+                    'GET',
+                    null,
+                    (data) => {
+                        // Формируем таблицу предстоящих осмотров
+                        const tbody = upcomingExamsTable.querySelector('tbody');
+                        
+                        if (data.length === 0) {
+                            tbody.innerHTML = '<tr><td colspan="6">Нет предстоящих осмотров</td></tr>';
+                            return;
+                        }
+                        
+                        tbody.innerHTML = '';
+                        
+                        data.forEach(exam => {
+                            const row = document.createElement('tr');
+                            
+                            row.innerHTML = `
+                                <td>${exam.id}</td>
+                                <td>${exam.animalName}</td>
+                                <td>${exam.breedName}</td>
+                                <td>${exam.ownerName}</td>
+                                <td>${formatDate(exam.scheduledDate)}</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm" onclick="performExam(${exam.id})">Провести осмотр</button>
+                                </td>
+                            `;
+                            
+                            tbody.appendChild(row);
+                        });
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки предстоящих осмотров:', error);
+                        upcomingExamsTable.querySelector('tbody').innerHTML = '<tr><td colspan="6">Не удалось загрузить предстоящие осмотры</td></tr>';
+                    }
+                );
+            }
+            
+            // Функция для загрузки завершенных осмотров
+            function loadCompletedExams() {
+                apiRequest(
+                    '/api/employee/examinations/completed',
+                    'GET',
+                    null,
+                    (data) => {
+                        // Формируем таблицу завершенных осмотров
+                        const tbody = completedExamsTable.querySelector('tbody');
+                        
+                        if (data.length === 0) {
+                            tbody.innerHTML = '<tr><td colspan="7">Нет завершенных осмотров</td></tr>';
+                            return;
+                        }
+                        
+                        tbody.innerHTML = '';
+                        
+                        data.forEach(exam => {
+                            const row = document.createElement('tr');
+                            
+                            row.innerHTML = `
+                                <td>${exam.id}</td>
+                                <td>${exam.animalName}</td>
+                                <td>${exam.breedName}</td>
+                                <td>${exam.ownerName}</td>
+                                <td>${formatDate(exam.completedDate || exam.scheduledDate)}</td>
+                                <td>${formatHealthStatus(exam.status)}</td>
+                                <td>
+                                    <button class="btn btn-info btn-sm" onclick="viewExamResults(${exam.id})">Результаты</button>
+                                </td>
+                            `;
+                            
+                            tbody.appendChild(row);
+                        });
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки завершенных осмотров:', error);
+                        completedExamsTable.querySelector('tbody').innerHTML = '<tr><td colspan="7">Не удалось загрузить завершенные осмотры</td></tr>';
+                    }
+                );
+            }
+            
+            // Функция для загрузки списка животных для выпадающего списка
+            function loadAnimals() {
+                apiRequest(
+                    '/api/employee/animals',
+                    'GET',
+                    null,
+                    (data) => {
+                        // Преобразуем данные для выпадающего списка
+                        const animals = data.map(animal => ({
+                            id: animal.id,
+                            name: `${animal.name} (${animal.breedName}, владелец: ${animal.ownerName})`
+                        }));
+                        
+                        populateSelect(animalSelect, animals, 'Выберите животное');
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки животных:', error);
+                        showError('Не удалось загрузить список животных');
+                    }
+                );
+            }
+            
+            // Функция для форматирования статуса здоровья
+            function formatHealthStatus(status) {
+                if (!status) return 'Н/Д';
+                
+                let badgeClass = '';
+                let statusText = status;
+                
+                switch (status.toLowerCase()) {
+                    case 'здоров':
+                        badgeClass = 'badge-success';
+                        statusText = 'Здоров';
+                        break;
+                    case 'требует внимания':
+                        badgeClass = 'badge-warning';
+                        statusText = 'Требует внимания';
+                        break;
+                    case 'болен':
+                        badgeClass = 'badge-danger';
+                        statusText = 'Болен';
+                        break;
+                    case 'выздоравливает':
+                        badgeClass = 'badge-info';
+                        statusText = 'Выздоравливает';
+                        break;
+                }
+                
+                return `<span class="badge ${badgeClass}">${statusText}</span>`;
+            }
+            
+            // Функция для открытия модального окна проведения осмотра
+            window.performExam = function(examId) {
+                // Сбрасываем форму
+                document.getElementById('perform-exam-form').reset();
+                
+                // Устанавливаем ID осмотра
+                document.getElementById('exam-id').value = examId;
+                
+                // Получаем данные об осмотре и животном
+                apiRequest(
+                    `/api/employee/examinations/${examId}`,
+                    'GET',
+                    null,
+                    (exam) => {
+                        const animalInfoDisplay = document.getElementById('exam-animal-info');
+                        
+                        animalInfoDisplay.innerHTML = `
+                            <h3>Информация о животном</h3>
+                            <p><strong>Животное:</strong> ${exam.animalName}</p>
+                            <p><strong>Порода:</strong> ${exam.breedName}</p>
+                            <p><strong>Возраст:</strong> ${exam.animalAge} лет</p>
+                            <p><strong>Пол:</strong> ${formatGender(exam.animalGender)}</p>
+                            <p><strong>Владелец:</strong> ${exam.ownerName}</p>
+                            <p><strong>Дата осмотра:</strong> ${formatDate(exam.scheduledDate)}</p>
+                            <p><strong>Примечания:</strong> ${exam.notes || 'Нет примечаний'}</p>
+                        `;
+                        
+                        showModal('perform-exam-modal');
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки данных осмотра:', error);
+                        showError('Не удалось загрузить данные осмотра');
+                    }
+                );
+            }
+            
+            // Функция для просмотра результатов осмотра
+            window.viewExamResults = function(examId) {
+                apiRequest(
+                    `/api/employee/examinations/${examId}`,
+                    'GET',
+                    null,
+                    (exam) => {
+                        const viewExamContent = document.getElementById('view-exam-content');
+                        
+                        viewExamContent.innerHTML = `
+                            <div>
+                                <h3>Информация о животном</h3>
+                                <p><strong>Животное:</strong> ${exam.animalName}</p>
+                                <p><strong>Порода:</strong> ${exam.breedName}</p>
+                                <p><strong>Возраст:</strong> ${exam.animalAge} лет</p>
+                                <p><strong>Пол:</strong> ${formatGender(exam.animalGender)}</p>
+                                <p><strong>Владелец:</strong> ${exam.ownerName}</p>
+                                
+                                <h3>Результаты осмотра</h3>
+                                <p><strong>Дата осмотра:</strong> ${formatDate(exam.completedDate || exam.scheduledDate)}</p>
+                                <p><strong>Статус здоровья:</strong> ${formatHealthStatus(exam.status)}</p>
+                                <p><strong>Описание:</strong> ${exam.description || 'Нет описания'}</p>
+                                <p><strong>Назначения:</strong> ${exam.prescriptions || 'Нет назначений'}</p>
+                            </div>
+                        `;
+                        
+                        showModal('view-exam-modal');
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки результатов осмотра:', error);
+                        showError('Не удалось загрузить результаты осмотра');
+                    }
+                );
+            }
+            
+            // Обработчик нажатия на кнопку отправки формы результатов осмотра
+            submitExamBtn.addEventListener('click', function() {
+                const examId = document.getElementById('exam-id').value;
+                const status = document.getElementById('exam-status').value;
+                const description = document.getElementById('exam-description').value;
+                const prescriptions = document.getElementById('exam-prescriptions').value;
+                
+                // Проверяем обязательные поля
+                if (!status || !description) {
+                    showError('Пожалуйста, заполните все обязательные поля');
+                    return;
+                }
+                
+                // Отправляем запрос на сохранение результатов осмотра
+                apiRequest(
+                    `/api/employee/examinations/${examId}/complete`,
+                    'POST',
+                    {
+                        status,
+                        description,
+                        prescriptions
+                    },
+                    (data) => {
+                        hideModal('perform-exam-modal');
+                        showSuccess('Результаты осмотра успешно сохранены');
+                        
+                        // Обновляем списки осмотров
+                        loadUpcomingExams();
+                        loadCompletedExams();
+                    },
+                    (error) => {
+                        console.error('Ошибка сохранения результатов осмотра:', error);
+                        showError(error.message || 'Не удалось сохранить результаты осмотра');
+                    }
+                );
+            });
+            
+            // Обработчик нажатия на кнопку запланировать осмотр
+            scheduleExamBtn.addEventListener('click', function() {
+                const animalId = animalSelect.value;
+                const examDate = document.getElementById('exam-date').value;
+                const examTime = document.getElementById('exam-time').value;
+                const notes = document.getElementById('exam-notes').value;
+                
+                // Проверяем обязательные поля
+                if (!animalId || !examDate || !examTime) {
+                    showError('Пожалуйста, заполните все обязательные поля');
+                    return;
+                }
+                
+                // Форматируем дату и время в ISO формат
+                const scheduledDate = new Date(`${examDate}T${examTime}`).toISOString();
+                
+                // Отправляем запрос на создание осмотра
+                apiRequest(
+                    '/api/employee/examinations',
+                    'POST',
+                    {
+                        animalId,
+                        scheduledDate,
+                        notes
+                    },
+                    (data) => {
+                        showSuccess('Осмотр успешно запланирован');
+                        document.getElementById('schedule-exam-form').reset();
+                        
+                        // Обновляем список предстоящих осмотров
+                        loadUpcomingExams();
+                        
+                        // Переключаемся на вкладку предстоящих осмотров
+                        document.querySelector('.tab[data-tab="upcoming"]').click();
+                    },
+                    (error) => {
+                        console.error('Ошибка планирования осмотра:', error);
+                        showError(error.message || 'Не удалось запланировать осмотр');
+                    }
+                );
+            });
+            
+            // Обработчик нажатия на кнопку сброса формы
+            resetFormBtn.addEventListener('click', function() {
+                document.getElementById('schedule-exam-form').reset();
+            });
+            
+            // Обработчик нажатия на ссылку выхода
+            document.getElementById('logout-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+        });
+    </script>
+</body>
+</html>

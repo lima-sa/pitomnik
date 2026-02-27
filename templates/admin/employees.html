@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сотрудники - Питомник для животных</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <h1>Питомник для животных</h1>
+            <ul class="nav">
+                <li class="nav-item"><a href="/" class="nav-link">Главная</a></li>
+                <li class="nav-item"><a href="/admin/dashboard" class="nav-link">Панель администратора</a></li>
+                <li class="nav-item"><a href="/admin/employees" class="nav-link">Сотрудники</a></li>
+                <li class="nav-item"><a href="/admin/clients" class="nav-link">Клиенты</a></li>
+                <li class="nav-item"><a href="/admin/animals" class="nav-link">Животные</a></li>
+                <li class="nav-item"><a href="/admin/requests" class="nav-link">Заявки</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" id="logout-btn">Выйти</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="container mt-4">
+        <div id="alert-container"></div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h2 class="card-title">Управление сотрудниками</h2>
+                        <button id="create-employee-btn" class="btn btn-primary">Добавить сотрудника</button>
+                    </div>
+                    <div class="card-body">
+                        <table id="employees-table" class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>ФИО</th>
+                                    <th>Должность</th>
+                                    <th>Роль</th>
+                                    <th>Статус</th>
+                                    <th>Зарплата</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Employees will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for editing employee -->
+    <div id="edit-employee-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4);">
+        <div style="background-color: white; margin: 10% auto; padding: 20px; width: 50%; border-radius: 5px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 id="edit-employee-modal-title">Изменение сотрудника</h3>
+                <span class="close-modal" style="cursor: pointer; font-size: 1.5rem;">&times;</span>
+            </div>
+            <form id="edit-employee-form">
+                <input type="hidden" id="edit-employee-id">
+                <div class="form-group">
+                    <label for="edit-employee-full-name" class="form-label">ФИО</label>
+                    <input type="text" id="edit-employee-full-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-employee-address" class="form-label">Адрес</label>
+                    <input type="text" id="edit-employee-address" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-employee-position-id" class="form-label">Должность</label>
+                    <select id="edit-employee-position-id" class="form-select" required>
+                        <!-- Positions will be loaded here -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-employee-bonus" class="form-label">Персональная надбавка</label>
+                    <input type="number" id="edit-employee-bonus" class="form-control" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-employee-status" class="form-label">Статус</label>
+                    <select id="edit-employee-status" class="form-select" required>
+                        <option value="работает">Работает</option>
+                        <option value="уволен">Уволен</option>
+                        <option value="на больничном">На больничном</option>
+                        <option value="в отпуске">В отпуске</option>
+                    </select>
+                </div>
+                <div class="text-right">
+                    <button type="button" class="btn btn-secondary close-modal">Отмена</button>
+                    <button type="button" id="edit-employee-save-btn" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for creating employee -->
+    <div id="create-employee-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4);">
+        <div style="background-color: white; margin: 10% auto; padding: 20px; width: 50%; border-radius: 5px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Создание сотрудника</h3>
+                <span class="close-modal" style="cursor: pointer; font-size: 1.5rem;">&times;</span>
+            </div>
+            <form id="create-employee-form">
+                <div class="form-group">
+                    <label for="create-employee-full-name" class="form-label">ФИО</label>
+                    <input type="text" id="create-employee-full-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="create-employee-address" class="form-label">Адрес</label>
+                    <input type="text" id="create-employee-address" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="create-employee-position-id" class="form-label">Должность</label>
+                    <select id="create-employee-position-id" class="form-select" required>
+                        <!-- Positions will be loaded here -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="create-employee-bonus" class="form-label">Персональная надбавка</label>
+                    <input type="number" id="create-employee-bonus" class="form-control" min="0" step="0.01" value="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="create-employee-role" class="form-label">Роль</label>
+                    <select id="create-employee-role" class="form-select" required>
+                        <option value="admin">Администратор</option>
+                        <option value="ветеринар">Ветеринар</option>
+                        <option value="менеджер">Менеджер</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="create-employee-login" class="form-label">Логин</label>
+                    <input type="text" id="create-employee-login" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="create-employee-password" class="form-label">Пароль</label>
+                    <input type="password" id="create-employee-password" class="form-control" required>
+                </div>
+                <div class="text-right">
+                    <button type="button" class="btn btn-secondary close-modal">Отмена</button>
+                    <button type="button" id="create-employee-save-btn" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="mt-5 p-4" style="background-color: #f8f9fa;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p>&copy; 2023 Информационная система "Питомник для животных"</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/common.js"></script>
+    <script src="/static/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль - Питомник для животных</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <h1>Питомник для животных</h1>
+            <ul class="nav">
+                <li class="nav-item"><a href="/" class="nav-link">Главная</a></li>
+                <li class="nav-item"><a href="/client/dashboard" class="nav-link">Личный кабинет</a></li>
+                <li class="nav-item"><a href="/client/profile" class="nav-link">Профиль</a></li>
+                <li class="nav-item"><a href="/client/requests" class="nav-link">Мои заявки</a></li>
+                <li class="nav-item"><a href="/client/animals" class="nav-link">Мои животные</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" id="logout-btn">Выйти</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="container mt-4">
+        <div id="alert-container"></div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Мой профиль</h2>
+                    </div>
+                    <div class="card-body">
+                        <form id="client-profile-form">
+                            <div class="form-group">
+                                <label for="client-full-name" class="form-label">ФИО</label>
+                                <input type="text" id="client-full-name" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="client-address" class="form-label">Адрес</label>
+                                <input type="text" id="client-address" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="client-email" class="form-label">Email</label>
+                                <input type="email" id="client-email" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="client-login" class="form-label">Логин</label>
+                                <p id="client-login" class="form-control-static"></p>
+                            </div>
+                            <button type="button" id="update-profile-btn" class="btn btn-primary">Сохранить изменения</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-5 p-4" style="background-color: #f8f9fa;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p>&copy; 2023 Информационная система "Питомник для животных"</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/common.js"></script>
+    <script src="/static/js/client.js"></script>
+</body>
+</html>

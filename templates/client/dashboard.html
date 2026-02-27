@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет - Питомник для животных</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <h1>Питомник для животных</h1>
+            <ul class="nav">
+                <li class="nav-item"><a href="/" class="nav-link">Главная</a></li>
+                <li class="nav-item"><a href="/client/dashboard" class="nav-link">Личный кабинет</a></li>
+                <li class="nav-item"><a href="/client/profile" class="nav-link">Профиль</a></li>
+                <li class="nav-item"><a href="/client/requests" class="nav-link">Мои заявки</a></li>
+                <li class="nav-item"><a href="/client/animals" class="nav-link">Мои животные</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" id="logout-btn">Выйти</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="container mt-4">
+        <div id="alert-container"></div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Личный кабинет клиента</h2>
+                    </div>
+                    <div class="card-body">
+                        <p>Добро пожаловать в личный кабинет клиента питомника для животных.</p>
+                        <p>Здесь вы можете:</p>
+                        <ul>
+                            <li>Управлять своим профилем</li>
+                            <li>Подавать заявки на покупку животных</li>
+                            <li>Просматривать информацию о ваших животных</li>
+                            <li>Получать сертификаты на ваших животных</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-4 col-sm-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Профиль</h3>
+                    </div>
+                    <div class="card-body">
+                        <p>Управляйте вашей личной информацией и данными профиля.</p>
+                        <a href="/client/profile" class="btn btn-primary">Перейти к профилю</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4 col-sm-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Заявки</h3>
+                    </div>
+                    <div class="card-body">
+                        <p>Создавайте и отслеживайте статус ваших заявок на приобретение животных.</p>
+                        <a href="/client/requests" class="btn btn-primary">Мои заявки</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4 col-sm-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Животные</h3>
+                    </div>
+                    <div class="card-body">
+                        <p>Просматривайте информацию о ваших животных, их родословную и участие в выставках.</p>
+                        <a href="/client/animals" class="btn btn-primary">Мои животные</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-5 p-4" style="background-color: #f8f9fa;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p>&copy; 2023 Информационная система "Питомник для животных"</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/common.js"></script>
+    <script src="/static/js/client.js"></script>
+</body>
+</html>

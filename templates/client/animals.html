@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои животные - Питомник для животных</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <h1>Питомник для животных</h1>
+            <ul class="nav">
+                <li class="nav-item"><a href="/" class="nav-link">Главная</a></li>
+                <li class="nav-item"><a href="/client/dashboard" class="nav-link">Личный кабинет</a></li>
+                <li class="nav-item"><a href="/client/profile" class="nav-link">Профиль</a></li>
+                <li class="nav-item"><a href="/client/requests" class="nav-link">Мои заявки</a></li>
+                <li class="nav-item"><a href="/client/animals" class="nav-link">Мои животные</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" id="logout-btn">Выйти</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="container mt-4">
+        <div id="alert-container"></div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Мои животные</h2>
+                    </div>
+                    <div class="card-body">
+                        <table id="client-animals-table" class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Кличка</th>
+                                    <th>Порода</th>
+                                    <th>Возраст</th>
+                                    <th>Пол</th>
+                                    <th>Ветеринар</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Animals will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for viewing animal details -->
+    <div id="view-animal-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); overflow-y: auto;">
+        <div style="background-color: white; margin: 5% auto; padding: 20px; width: 70%; border-radius: 5px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Информация о животном</h3>
+                <span class="close-modal" style="cursor: pointer; font-size: 1.5rem;">&times;</span>
+            </div>
+            <div class="row">
+                <div class="col-6">
+                    <h4>Основная информация</h4>
+                    <p><strong>Кличка:</strong> <span id="view-animal-name"></span></p>
+                    <p><strong>Порода:</strong> <span id="view-animal-breed"></span></p>
+                    <p><strong>Возраст:</strong> <span id="view-animal-age"></span></p>
+                    <p><strong>Пол:</strong> <span id="view-animal-gender"></span></p>
+                    <p><strong>Описание экстерьера:</strong> <span id="view-animal-appearance"></span></p>
+                    <p><strong>Ветеринар:</strong> <span id="view-animal-vet"></span></p>
+                </div>
+                <div class="col-6">
+                    <h4>Родословная</h4>
+                    <div id="view-animal-ancestry"></div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <h4>Участие в выставках</h4>
+                <div id="view-animal-exhibitions"></div>
+            </div>
+            <div class="text-right mt-4">
+                <button type="button" class="btn btn-secondary close-modal">Закрыть</button>
+                <a href="#" onclick="window.open('/api/certificate/' + document.getElementById('view-animal-name').getAttribute('data-id'), '_blank')" class="btn btn-primary">Получить сертификат</a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-5 p-4" style="background-color: #f8f9fa;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p>&copy; 2023 Информационная система "Питомник для животных"</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/common.js"></script>
+    <script src="/static/js/client.js"></script>
+    <script>
+        // Additional script for the certificate button
+        function viewAnimal(animalId) {
+            apiRequest(`/api/animals/${animalId}`, 'GET', null, (animal) => {
+                document.getElementById('view-animal-name').textContent = animal.name;
+                document.getElementById('view-animal-name').setAttribute('data-id', animal.id);
+                // Rest of the viewAnimal function is handled in client.js
+            });
+        }
+    </script>
+</body>
+</html>

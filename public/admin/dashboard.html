@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Панель администратора</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/admin/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/employees" class="nav-link">Сотрудники</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/clients" class="nav-link">Клиенты</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/animals" class="nav-link">Животные</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/breeds" class="nav-link">Породы</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/positions" class="nav-link">Должности</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/requests" class="nav-link">Заявки</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-link">Выход</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container" style="padding-top: 20px;">
+        <h1>Панель администратора</h1>
+        <div id="alert-container"></div>
+        
+        <div id="admin-welcome">
+            <p>Добро пожаловать, <span id="admin-name">Администратор</span>!</p>
+        </div>
+        
+        <!-- Статистика -->
+        <h2>Общая статистика</h2>
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <p class="stat-title">Сотрудники</p>
+                <p class="stat-number" id="employees-count">0</p>
+                <a href="/admin/employees" class="btn btn-primary btn-sm">Управление</a>
+            </div>
+            
+            <div class="stat-card">
+                <p class="stat-title">Клиенты</p>
+                <p class="stat-number" id="clients-count">0</p>
+                <a href="/admin/clients" class="btn btn-primary btn-sm">Управление</a>
+            </div>
+            
+            <div class="stat-card">
+                <p class="stat-title">Животные</p>
+                <p class="stat-number" id="animals-count">0</p>
+                <a href="/admin/animals" class="btn btn-primary btn-sm">Управление</a>
+            </div>
+            
+            <div class="stat-card">
+                <p class="stat-title">Ожидающие заявки</p>
+                <p class="stat-number" id="pending-requests-count">0</p>
+                <a href="/admin/requests" class="btn btn-primary btn-sm">Управление</a>
+            </div>
+        </div>
+        
+        <!-- Последние активности -->
+        <div class="recent-activity">
+            <h2>Последние активности</h2>
+            <ul class="activity-list" id="activities-list">
+                <!-- Список будет заполнен через JavaScript -->
+                <li class="activity-item">Загрузка активностей...</li>
+            </ul>
+        </div>
+        
+        <!-- Последние заявки -->
+        <div class="card" style="margin-top: 20px;">
+            <h2>Последние заявки</h2>
+            <table class="table-striped table-hover" id="recent-requests-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Клиент</th>
+                        <th>Порода</th>
+                        <th>Пол</th>
+                        <th>Статус</th>
+                        <th>Дата создания</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="7">Загрузка данных...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Модальное окно просмотра заявки -->
+    <div id="view-request-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Информация о заявке</h2>
+                <span class="close" onclick="hideModal('view-request-modal')">&times;</span>
+            </div>
+            <div class="modal-body" id="view-request-content">
+                <!-- Содержимое будет заполнено динамически -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('view-request-modal')">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/debug-auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем авторизацию
+            checkAuth('администратор');
+            
+            const adminName = document.getElementById('admin-name');
+            const employeesCount = document.getElementById('employees-count');
+            const clientsCount = document.getElementById('clients-count');
+            const animalsCount = document.getElementById('animals-count');
+            const pendingRequestsCount = document.getElementById('pending-requests-count');
+            const activitiesList = document.getElementById('activities-list');
+            const recentRequestsTable = document.getElementById('recent-requests-table');
+            
+            // Получаем данные о пользователе из localStorage
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user) {
+                adminName.textContent = user.fullName;
+            }
+            
+            // Загружаем статистику и активности
+            loadStatistics();
+            loadActivities();
+            loadRecentRequests();
+            
+            // Функция для загрузки статистики
+            function loadStatistics() {
+                apiRequest(
+                    '/api/admin/statistics',
+                    'GET',
+                    null,
+                    (data) => {
+                        employeesCount.textContent = data.employeesCount || 0;
+                        clientsCount.textContent = data.clientsCount || 0;
+                        animalsCount.textContent = data.animalsCount || 0;
+                        pendingRequestsCount.textContent = data.pendingRequestsCount || 0;
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки статистики:', error);
+                    }
+                );
+            }
+            
+            // Функция для загрузки последних активностей
+            function loadActivities() {
+                apiRequest(
+                    '/api/admin/activities',
+                    'GET',
+                    null,
+                    (data) => {
+                        if (data.length === 0) {
+                            activitiesList.innerHTML = '<li class="activity-item">Пока нет активностей</li>';
+                            return;
+                        }
+                        
+                        activitiesList.innerHTML = '';
+                        data.forEach(activity => {
+                            const date = new Date(activity.createdAt);
+                            const formattedDate = formatDate(date, true);
+                            
+                            const li = document.createElement('li');
+                            li.className = 'activity-item';
+                            li.innerHTML = `
+                                <div><strong>${activity.userName}</strong> (${activity.userType}): ${activity.description}</div>
+                                <div class="activity-time">${formattedDate}</div>
+                            `;
+                            activitiesList.appendChild(li);
+                        });
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки активностей:', error);
+                        activitiesList.innerHTML = '<li class="activity-item">Не удалось загрузить активности</li>';
+                    }
+                );
+            }
+            
+            // Функция для загрузки последних заявок
+            function loadRecentRequests() {
+                apiRequest(
+                    '/api/admin/requests/recent',
+                    'GET',
+                    null,
+                    (data) => {
+                        // Формируем таблицу последних заявок
+                        const tbody = recentRequestsTable.querySelector('tbody');
+                        
+                        if (data.length === 0) {
+                            tbody.innerHTML = '<tr><td colspan="7">Нет новых заявок</td></tr>';
+                            return;
+                        }
+                        
+                        tbody.innerHTML = '';
+                        
+                        data.forEach(request => {
+                            const row = document.createElement('tr');
+                            
+                            row.innerHTML = `
+                                <td>${request.id}</td>
+                                <td>${request.clientName}</td>
+                                <td>${request.breedName}</td>
+                                <td>${formatGender(request.gender)}</td>
+                                <td>${formatStatus(request.status)}</td>
+                                <td>${formatDate(request.createdAt)}</td>
+                                <td>
+                                    <button class="btn btn-info btn-sm" onclick="viewRequest(${request.id})">Просмотр</button>
+                                </td>
+                            `;
+                            
+                            tbody.appendChild(row);
+                        });
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки последних заявок:', error);
+                        recentRequestsTable.querySelector('tbody').innerHTML = '<tr><td colspan="7">Не удалось загрузить последние заявки</td></tr>';
+                    }
+                );
+            }
+            
+            // Функция для просмотра заявки
+            window.viewRequest = function(requestId) {
+                apiRequest(
+                    `/api/admin/requests?id=${requestId}`,
+                    'GET',
+                    null,
+                    (data) => {
+                        if (data.length === 0) {
+                            showError('Заявка не найдена');
+                            return;
+                        }
+                        
+                        const request = data[0];
+                        const viewRequestContent = document.getElementById('view-request-content');
+                        
+                        let statusText = '';
+                        switch (request.status) {
+                            case 'в ожидании':
+                                statusText = '<span class="badge badge-warning">В ожидании</span>';
+                                break;
+                            case 'в обработке':
+                                statusText = '<span class="badge badge-info">В обработке</span>';
+                                break;
+                            case 'выполнена':
+                                statusText = '<span class="badge badge-success">Выполнена</span>';
+                                break;
+                            case 'отклонена':
+                                statusText = '<span class="badge badge-danger">Отклонена</span>';
+                                break;
+                            default:
+                                statusText = request.status;
+                        }
+                        
+                        viewRequestContent.innerHTML = `
+                            <div>
+                                <p><strong>ID заявки:</strong> ${request.id}</p>
+                                <p><strong>Клиент:</strong> ${request.clientName} (ID: ${request.clientId})</p>
+                                <p><strong>Порода:</strong> ${request.breedName}</p>
+                                <p><strong>Пол:</strong> ${formatGender(request.gender)}</p>
+                                <p><strong>Статус:</strong> ${statusText}</p>
+                                <p><strong>Дата создания:</strong> ${formatDate(request.createdAt)}</p>
+                                <p><strong>Дата обновления:</strong> ${formatDate(request.updatedAt)}</p>
+                                <p><strong>Примечания:</strong> ${request.notes || 'Нет примечаний'}</p>
+                            </div>
+                        `;
+                        
+                        showModal('view-request-modal');
+                    },
+                    (error) => {
+                        console.error('Ошибка получения данных заявки:', error);
+                        showError('Не удалось получить данные заявки');
+                    }
+                );
+            }
+            
+            // Обработчик нажатия на ссылку выхода
+            document.getElementById('logout-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+        });
+    </script>
+</body>
+</html>

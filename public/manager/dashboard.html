@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Панель менеджера</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/manager/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/manager/services" class="nav-link">Услуги</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-btn">Выйти</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        <div id="alert-container"></div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Панель управления менеджера</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="dashboard-summary">
+                            <div class="summary-card" id="services-count">
+                                <h3>Общее количество услуг</h3>
+                                <div class="summary-value">0</div>
+                            </div>
+                            <div class="summary-card" id="active-services-count">
+                                <h3>Активные услуги</h3>
+                                <div class="summary-value">0</div>
+                            </div>
+                        </div>
+
+                        <div class="section mt-4">
+                            <h3>Последние добавленные услуги</h3>
+                            <div class="recent-services-container" id="recent-services">
+                                <p>Загрузка данных...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Питомник для животных. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/manager.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем аутентификацию пользователя
+            checkAuth('менеджер');
+            
+            // Загружаем данные для панели управления
+            loadRecentServices();
+            loadServicesStats();
+            
+            // Настраиваем кнопку выхода
+            document.getElementById('logout-btn').addEventListener('click', logout);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Личный кабинет клиента</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/client/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/client/profile" class="nav-link">Профиль</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/client/requests" class="nav-link">Мои заявки</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/client/animals" class="nav-link">Мои животные</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-link">Выход</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container" style="padding-top: 20px;">
+        <h1>Личный кабинет клиента</h1>
+        <div id="alert-container"></div>
+        
+        <div id="client-welcome">
+            <p>Добро пожаловать, <span id="client-name">Клиент</span>!</p>
+        </div>
+        
+        <!-- Статистика -->
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <p class="stat-title">Мои животные</p>
+                <p class="stat-number" id="animals-count">0</p>
+                <a href="/client/animals" class="btn btn-primary btn-sm">Смотреть</a>
+            </div>
+            
+            <div class="stat-card">
+                <p class="stat-title">Активные заявки</p>
+                <p class="stat-number" id="active-requests-count">0</p>
+                <a href="/client/requests" class="btn btn-primary btn-sm">Смотреть</a>
+            </div>
+            
+            <div class="stat-card">
+                <p class="stat-title">Завершенные заявки</p>
+                <p class="stat-number" id="completed-requests-count">0</p>
+                <a href="/client/requests" class="btn btn-primary btn-sm">Смотреть</a>
+            </div>
+        </div>
+        
+        <!-- Последние активности -->
+        <div class="recent-activity">
+            <h2>Последние активности</h2>
+            <ul class="activity-list" id="activities-list">
+                <!-- Список будет заполнен через JavaScript -->
+                <li class="activity-item">Загрузка активностей...</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем авторизацию
+            checkAuth('клиент');
+            
+            const clientName = document.getElementById('client-name');
+            const animalsCount = document.getElementById('animals-count');
+            const activeRequestsCount = document.getElementById('active-requests-count');
+            const completedRequestsCount = document.getElementById('completed-requests-count');
+            const activitiesList = document.getElementById('activities-list');
+            const alertContainer = document.getElementById('alert-container');
+            
+            // Получаем данные о пользователе из localStorage
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user) {
+                clientName.textContent = user.fullName;
+            }
+            
+            // Загружаем статистику и активности
+            loadStatistics();
+            loadActivities();
+            
+            // Функция для загрузки статистики
+            function loadStatistics() {
+                // Загружаем количество животных клиента
+                apiRequest(
+                    '/api/client/animals',
+                    'GET',
+                    null,
+                    (data) => {
+                        animalsCount.textContent = data.length;
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки животных:', error);
+                    }
+                );
+                
+                // Загружаем заявки клиента
+                apiRequest(
+                    '/api/client/requests',
+                    'GET',
+                    null,
+                    (data) => {
+                        const activeRequests = data.filter(request => 
+                            request.status === 'в ожидании' || 
+                            request.status === 'в обработке'
+                        );
+                        const completedRequests = data.filter(request => 
+                            request.status === 'выполнена' || 
+                            request.status === 'отклонена'
+                        );
+                        
+                        activeRequestsCount.textContent = activeRequests.length;
+                        completedRequestsCount.textContent = completedRequests.length;
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки заявок:', error);
+                    }
+                );
+            }
+            
+            // Функция для загрузки последних активностей
+            function loadActivities() {
+                apiRequest(
+                    '/api/client/activities',
+                    'GET',
+                    null,
+                    (data) => {
+                        if (data.length === 0) {
+                            activitiesList.innerHTML = '<li class="activity-item">Пока нет активностей</li>';
+                            return;
+                        }
+                        
+                        activitiesList.innerHTML = '';
+                        data.forEach(activity => {
+                            const date = new Date(activity.date);
+                            const formattedDate = formatDate(date, true);
+                            
+                            const li = document.createElement('li');
+                            li.className = 'activity-item';
+                            li.innerHTML = `
+                                <div>${activity.description}</div>
+                                <div class="activity-time">${formattedDate}</div>
+                            `;
+                            activitiesList.appendChild(li);
+                        });
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки активностей:', error);
+                        activitiesList.innerHTML = '<li class="activity-item">Не удалось загрузить активности</li>';
+                    }
+                );
+            }
+            
+            // Обработчик нажатия на ссылку выхода
+            document.getElementById('logout-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+        });
+    </script>
+</body>
+</html>

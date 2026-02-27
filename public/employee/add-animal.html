@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Добавление животного</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/employee/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/employee/animals" class="nav-link">Мои животные</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/employee/examinations" class="nav-link">Осмотры</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/employee/exhibitions" class="nav-link">Выставки</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-link">Выход</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container" style="padding-top: 20px;">
+        <h1>Добавление нового животного</h1>
+        <div id="alert-container"></div>
+        
+        <div class="card">
+            <form id="add-animal-form">
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="name">Кличка животного:</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="breedId">Порода:</label>
+                        <select class="form-control" id="breedId" name="breedId" required>
+                            <option value="">Выберите породу</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group col-md-4">
+                        <label for="gender">Пол:</label>
+                        <select class="form-control" id="gender" name="gender" required>
+                            <option value="">Выберите пол</option>
+                            <option value="мужской">Мужской</option>
+                            <option value="женский">Женский</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="age">Возраст (лет):</label>
+                        <input type="number" class="form-control" id="age" name="age" min="0" required>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="healthStatus">Статус здоровья:</label>
+                        <select class="form-control" id="healthStatus" name="healthStatus" required>
+                            <option value="">Выберите статус</option>
+                            <option value="здоров">Здоров</option>
+                            <option value="требует внимания">Требует внимания</option>
+                            <option value="болен">Болен</option>
+                            <option value="выздоравливает">Выздоравливает</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="appearance">Внешний вид:</label>
+                    <textarea class="form-control" id="appearance" name="appearance" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ownerId">Владелец (необязательно):</label>
+                    <select class="form-control" id="ownerId" name="ownerId">
+                        <option value="">Выберите владельца</option>
+                    </select>
+                    <small class="form-text text-muted">Если животное ещё не имеет владельца, можно оставить это поле пустым.</small>
+                </div>
+                
+                <div class="form-group">
+                    <h3>Родословная</h3>
+                    <p>Если известно, укажите информацию о родителях и прародителях животного.</p>
+                    
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <h4>Мать</h4>
+                            <div class="form-group">
+                                <label for="motherName">Кличка матери:</label>
+                                <input type="text" class="form-control" id="motherName" name="motherName">
+                            </div>
+                            <div class="form-group">
+                                <label for="motherBreedId">Порода матери:</label>
+                                <select class="form-control" id="motherBreedId" name="motherBreedId">
+                                    <option value="">Выберите породу</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Бабушка (со стороны матери) -->
+                            <div class="form-group">
+                                <h5>Бабушка (мать матери)</h5>
+                                <div class="form-group">
+                                    <label for="maternalGrandmotherName">Кличка бабушки:</label>
+                                    <input type="text" class="form-control" id="maternalGrandmotherName" name="maternalGrandmotherName">
+                                </div>
+                                <div class="form-group">
+                                    <label for="maternalGrandmotherBreedId">Порода бабушки:</label>
+                                    <select class="form-control" id="maternalGrandmotherBreedId" name="maternalGrandmotherBreedId">
+                                        <option value="">Выберите породу</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Дедушка (со стороны матери) -->
+                            <div class="form-group">
+                                <h5>Дедушка (отец матери)</h5>
+                                <div class="form-group">
+                                    <label for="maternalGrandfatherName">Кличка дедушки:</label>
+                                    <input type="text" class="form-control" id="maternalGrandfatherName" name="maternalGrandfatherName">
+                                </div>
+                                <div class="form-group">
+                                    <label for="maternalGrandfatherBreedId">Порода дедушки:</label>
+                                    <select class="form-control" id="maternalGrandfatherBreedId" name="maternalGrandfatherBreedId">
+                                        <option value="">Выберите породу</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group col-md-6">
+                            <h4>Отец</h4>
+                            <div class="form-group">
+                                <label for="fatherName">Кличка отца:</label>
+                                <input type="text" class="form-control" id="fatherName" name="fatherName">
+                            </div>
+                            <div class="form-group">
+                                <label for="fatherBreedId">Порода отца:</label>
+                                <select class="form-control" id="fatherBreedId" name="fatherBreedId">
+                                    <option value="">Выберите породу</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Бабушка (со стороны отца) -->
+                            <div class="form-group">
+                                <h5>Бабушка (мать отца)</h5>
+                                <div class="form-group">
+                                    <label for="paternalGrandmotherName">Кличка бабушки:</label>
+                                    <input type="text" class="form-control" id="paternalGrandmotherName" name="paternalGrandmotherName">
+                                </div>
+                                <div class="form-group">
+                                    <label for="paternalGrandmotherBreedId">Порода бабушки:</label>
+                                    <select class="form-control" id="paternalGrandmotherBreedId" name="paternalGrandmotherBreedId">
+                                        <option value="">Выберите породу</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Дедушка (со стороны отца) -->
+                            <div class="form-group">
+                                <h5>Дедушка (отец отца)</h5>
+                                <div class="form-group">
+                                    <label for="paternalGrandfatherName">Кличка дедушки:</label>
+                                    <input type="text" class="form-control" id="paternalGrandfatherName" name="paternalGrandfatherName">
+                                </div>
+                                <div class="form-group">
+                                    <label for="paternalGrandfatherBreedId">Порода дедушки:</label>
+                                    <select class="form-control" id="paternalGrandfatherBreedId" name="paternalGrandfatherBreedId">
+                                        <option value="">Выберите породу</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" id="submit-animal-btn" class="btn btn-primary">Добавить животное</button>
+                    <button type="button" id="reset-form-btn" class="btn btn-secondary">Сбросить</button>
+                    <a href="/employee/animals" class="btn btn-link">Вернуться к списку</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем авторизацию
+            checkAuth('сотрудник');
+            
+            // Получаем все селекты для пород
+            const breedSelect = document.getElementById('breedId');
+            const motherBreedSelect = document.getElementById('motherBreedId');
+            const fatherBreedSelect = document.getElementById('fatherBreedId');
+            const maternalGrandmotherBreedSelect = document.getElementById('maternalGrandmotherBreedId');
+            const maternalGrandfatherBreedSelect = document.getElementById('maternalGrandfatherBreedId');
+            const paternalGrandmotherBreedSelect = document.getElementById('paternalGrandmotherBreedId');
+            const paternalGrandfatherBreedSelect = document.getElementById('paternalGrandfatherBreedId');
+            
+            const ownerSelect = document.getElementById('ownerId');
+            const submitAnimalBtn = document.getElementById('submit-animal-btn');
+            const resetFormBtn = document.getElementById('reset-form-btn');
+            
+            // Загружаем списки пород и клиентов
+            loadBreeds();
+            loadClients();
+            
+            // Функция для загрузки списка пород
+            function loadBreeds() {
+                apiRequest(
+                    '/api/breeds',
+                    'GET',
+                    null,
+                    (data) => {
+                        // Заполняем все выпадающие списки пород
+                        populateSelect(breedSelect, data, 'Выберите породу');
+                        populateSelect(motherBreedSelect, data, 'Выберите породу');
+                        populateSelect(fatherBreedSelect, data, 'Выберите породу');
+                        populateSelect(maternalGrandmotherBreedSelect, data, 'Выберите породу');
+                        populateSelect(maternalGrandfatherBreedSelect, data, 'Выберите породу');
+                        populateSelect(paternalGrandmotherBreedSelect, data, 'Выберите породу');
+                        populateSelect(paternalGrandfatherBreedSelect, data, 'Выберите породу');
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки пород:', error);
+                        showError('Не удалось загрузить список пород');
+                    }
+                );
+            }
+            
+            // Функция для загрузки списка клиентов
+            function loadClients() {
+                apiRequest(
+                    '/api/clients',
+                    'GET',
+                    null,
+                    (data) => {
+                        // Преобразуем данные для выпадающего списка
+                        const clients = data.map(client => ({
+                            id: client.id,
+                            name: client.full_name
+                        }));
+                        
+                        populateSelect(ownerSelect, clients, 'Выберите владельца');
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки клиентов:', error);
+                        showError('Не удалось загрузить список клиентов');
+                    }
+                );
+            }
+            
+            // Обработчик нажатия на кнопку добавления животного
+            submitAnimalBtn.addEventListener('click', function() {
+                // Собираем данные формы
+                const name = document.getElementById('name').value;
+                const breedId = document.getElementById('breedId').value;
+                const gender = document.getElementById('gender').value;
+                const age = document.getElementById('age').value;
+                const healthStatus = document.getElementById('healthStatus').value;
+                const appearance = document.getElementById('appearance').value;
+                const ownerId = document.getElementById('ownerId').value; // Теперь необязательное поле
+                
+                // Собираем данные о родословной
+                const motherName = document.getElementById('motherName').value;
+                const motherBreedId = document.getElementById('motherBreedId').value;
+                const fatherName = document.getElementById('fatherName').value;
+                const fatherBreedId = document.getElementById('fatherBreedId').value;
+                
+                // Собираем данные о прародителях (бабушках и дедушках)
+                // Со стороны матери
+                const maternalGrandmotherName = document.getElementById('maternalGrandmotherName').value;
+                const maternalGrandmotherBreedId = document.getElementById('maternalGrandmotherBreedId').value;
+                const maternalGrandfatherName = document.getElementById('maternalGrandfatherName').value;
+                const maternalGrandfatherBreedId = document.getElementById('maternalGrandfatherBreedId').value;
+                
+                // Со стороны отца
+                const paternalGrandmotherName = document.getElementById('paternalGrandmotherName').value;
+                const paternalGrandmotherBreedId = document.getElementById('paternalGrandmotherBreedId').value;
+                const paternalGrandfatherName = document.getElementById('paternalGrandfatherName').value;
+                const paternalGrandfatherBreedId = document.getElementById('paternalGrandfatherBreedId').value;
+                
+                // Создаем объект с родословной, если заполнены данные
+                let ancestry = {};
+                
+                // Информация о матери
+                if (motherName || motherBreedId) {
+                    ancestry.mother = {
+                        name: motherName,
+                        breedId: motherBreedId || null
+                    };
+                    
+                    // Добавляем бабушку и дедушку со стороны матери
+                    if (maternalGrandmotherName || maternalGrandmotherBreedId) {
+                        ancestry.mother.mother = {
+                            name: maternalGrandmotherName,
+                            breedId: maternalGrandmotherBreedId || null
+                        };
+                    }
+                    
+                    if (maternalGrandfatherName || maternalGrandfatherBreedId) {
+                        ancestry.mother.father = {
+                            name: maternalGrandfatherName,
+                            breedId: maternalGrandfatherBreedId || null
+                        };
+                    }
+                }
+                
+                // Информация об отце
+                if (fatherName || fatherBreedId) {
+                    ancestry.father = {
+                        name: fatherName,
+                        breedId: fatherBreedId || null
+                    };
+                    
+                    // Добавляем бабушку и дедушку со стороны отца
+                    if (paternalGrandmotherName || paternalGrandmotherBreedId) {
+                        ancestry.father.mother = {
+                            name: paternalGrandmotherName,
+                            breedId: paternalGrandmotherBreedId || null
+                        };
+                    }
+                    
+                    if (paternalGrandfatherName || paternalGrandfatherBreedId) {
+                        ancestry.father.father = {
+                            name: paternalGrandfatherName,
+                            breedId: paternalGrandfatherBreedId || null
+                        };
+                    }
+                }
+                
+                // Проверяем, пустой ли объект ancestry
+                const isAncestryEmpty = Object.keys(ancestry).length === 0;
+                
+                // Проверяем обязательные поля (теперь ownerId не обязательное)
+                if (!name || !breedId || !gender || !age || !healthStatus) {
+                    showError('Пожалуйста, заполните все обязательные поля');
+                    return;
+                }
+                
+                // Подготавливаем данные для отправки
+                const animalData = {
+                    name,
+                    breedId,
+                    gender,
+                    age,
+                    healthStatus,
+                    appearance: appearance || null
+                };
+                
+                // Добавляем владельца только если он указан
+                if (ownerId) {
+                    animalData.ownerId = ownerId;
+                }
+                
+                // Добавляем родословную только если она не пустая
+                if (!isAncestryEmpty) {
+                    animalData.ancestry = JSON.stringify(ancestry);
+                }
+                
+                // Отправляем запрос на создание животного
+                apiRequest(
+                    '/api/employee/animals',
+                    'POST',
+                    animalData,
+                    (data) => {
+                        showSuccess('Животное успешно добавлено');
+                        
+                        // Сбрасываем форму
+                        document.getElementById('add-animal-form').reset();
+                        
+                        // Предлагаем пользователю дальнейшие действия
+                        setTimeout(() => {
+                            if (confirm('Животное успешно добавлено. Хотите вернуться к списку животных?')) {
+                                window.location.href = '/employee/animals';
+                            }
+                        }, 1000);
+                    },
+                    (error) => {
+                        console.error('Ошибка добавления животного:', error);
+                        showError(error.message || 'Не удалось добавить животное');
+                    }
+                );
+            });
+            
+            // Обработчик нажатия на кнопку сброса формы
+            resetFormBtn.addEventListener('click', function() {
+                document.getElementById('add-animal-form').reset();
+            });
+            
+            // Обработчик нажатия на ссылку выхода
+            document.getElementById('logout-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Управление должностями</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/admin/dashboard" class="nav-link">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/employees" class="nav-link">Сотрудники</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/clients" class="nav-link">Клиенты</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/animals" class="nav-link">Животные</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/breeds" class="nav-link">Породы</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/positions" class="nav-link">Должности</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/requests" class="nav-link">Заявки</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="logout-link">Выход</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container" style="padding-top: 20px;">
+        <h1>Управление должностями</h1>
+        <div id="alert-container"></div>
+        
+        <div class="toolbar">
+            <button id="create-position-btn" class="btn btn-primary">Добавить новую должность</button>
+        </div>
+        
+        <div class="card">
+            <h2>Список должностей</h2>
+            <table class="table-striped table-hover" id="positions-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Название</th>
+                        <th>Базовая зарплата</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="3">Загрузка данных...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Модальное окно создания должности -->
+    <div id="create-position-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Добавление новой должности</h2>
+                <span class="close" onclick="hideModal('create-position-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="create-position-form">
+                    <div class="form-group">
+                        <label for="positionName">Название должности:</label>
+                        <input type="text" class="form-control" id="positionName" name="positionName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="baseSalary">Базовая зарплата:</label>
+                        <input type="number" class="form-control" id="baseSalary" name="baseSalary" min="0" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('create-position-modal')">Отмена</button>
+                <button class="btn btn-primary" id="submit-position-btn">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/auth-helper.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Проверяем и устанавливаем авторизацию автоматически
+            await authHelper.checkToken();
+            
+            // Добавляем информационное сообщение
+            const alertContainer = document.getElementById('alert-container');
+            if (alertContainer) {
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'alert alert-info';
+                infoDiv.innerHTML = `
+                    <strong>Авторизация:</strong> 
+                    <button class="btn btn-sm btn-primary" onclick="authHelper.login().then(() => loadPositions())">Войти как администратор</button>
+                `;
+                alertContainer.appendChild(infoDiv);
+            }
+            
+            const positionsTable = document.getElementById('positions-table');
+            const createPositionBtn = document.getElementById('create-position-btn');
+            const submitPositionBtn = document.getElementById('submit-position-btn');
+            
+            // Загружаем список должностей
+            loadPositions();
+            
+            // Функция для загрузки списка должностей
+            function loadPositions() {
+                apiRequest(
+                    '/api/positions',
+                    'GET',
+                    null,
+                    (data) => {
+                        // Формируем таблицу должностей
+                        const tbody = positionsTable.querySelector('tbody');
+                        
+                        if (data.length === 0) {
+                            tbody.innerHTML = '<tr><td colspan="3">Нет данных о должностях</td></tr>';
+                            return;
+                        }
+                        
+                        tbody.innerHTML = '';
+                        
+                        data.forEach(position => {
+                            const row = document.createElement('tr');
+                            
+                            // Форматируем зарплату в денежном формате
+                            const formattedSalary = new Intl.NumberFormat('ru-RU', { 
+                                style: 'currency', 
+                                currency: 'RUB' 
+                            }).format(position.baseSalary || 0);
+                            
+                            row.innerHTML = `
+                                <td>${position.id}</td>
+                                <td><strong>${position.name}</strong></td>
+                                <td>${formattedSalary}</td>
+                            `;
+                            
+                            tbody.appendChild(row);
+                        });
+                    },
+                    (error) => {
+                        console.error('Ошибка загрузки должностей:', error);
+                        positionsTable.querySelector('tbody').innerHTML = '<tr><td colspan="3">Не удалось загрузить данные о должностях</td></tr>';
+                    }
+                );
+            }
+            
+            // Обработчик нажатия на кнопку создания должности
+            createPositionBtn.addEventListener('click', function() {
+                // Сбрасываем форму
+                document.getElementById('create-position-form').reset();
+                
+                // Показываем модальное окно
+                showModal('create-position-modal');
+            });
+            
+            // Обработчик нажатия на кнопку отправки формы создания должности
+            submitPositionBtn.addEventListener('click', function() {
+                const positionName = document.getElementById('positionName').value;
+                const baseSalary = parseInt(document.getElementById('baseSalary').value);
+                
+                // Проверяем обязательные поля
+                if (!positionName || isNaN(baseSalary)) {
+                    showError('Необходимо указать название должности и корректную базовую зарплату');
+                    return;
+                }
+                
+                // Отправляем запрос на создание должности
+                apiRequest(
+                    '/api/positions',
+                    'POST',
+                    {
+                        name: positionName,
+                        baseSalary: baseSalary
+                    },
+                    (data) => {
+                        hideModal('create-position-modal');
+                        showSuccess('Должность успешно добавлена');
+                        loadPositions(); // Перезагружаем список должностей
+                    },
+                    (error) => {
+                        console.error('Ошибка создания должности:', error);
+                        showError(error.message || 'Не удалось создать должность');
+                    }
+                );
+            });
+            
+            // Обработчик нажатия на ссылку выхода
+            document.getElementById('logout-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+        });
+    </script>
+</body>
+</html>

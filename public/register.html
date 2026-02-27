@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Питомник для животных - Регистрация</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">Питомник для животных</a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/login" class="nav-link">Вход</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/register" class="nav-link">Регистрация</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container login-container">
+        <div class="card login-card">
+            <h1>Регистрация нового клиента</h1>
+            <div id="alert-container"></div>
+            
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="fullName">ФИО:</label>
+                    <input type="text" class="form-control" id="fullName" name="fullName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login">Логин:</label>
+                    <input type="text" class="form-control" id="login" name="login" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Пароль:</label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" class="form-control" id="email" name="email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Телефон:</label>
+                    <input type="tel" class="form-control" id="phone" name="phone">
+                </div>
+                
+                <div class="form-group">
+                    <label for="address">Адрес:</label>
+                    <textarea class="form-control" id="address" name="address" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" id="register-btn" class="btn btn-primary">Зарегистрироваться</button>
+                    <a href="/login" class="btn btn-link">Уже есть аккаунт? Войти</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const registerBtn = document.getElementById('register-btn');
+            const registerForm = document.getElementById('register-form');
+            const alertContainer = document.getElementById('alert-container');
+            
+            // Функция для показа сообщений об ошибке
+            function showError(message) {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-danger">
+                        ${message}
+                        <button class="close-alert" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                `;
+            }
+            
+            // Функция для показа сообщений об успехе
+            function showSuccess(message) {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-success">
+                        ${message}
+                        <button class="close-alert" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                `;
+            }
+            
+            // Обработчик нажатия на кнопку регистрации
+            registerBtn.addEventListener('click', async function() {
+                const fullName = document.getElementById('fullName').value;
+                const login = document.getElementById('login').value;
+                const password = document.getElementById('password').value;
+                const email = document.getElementById('email').value;
+                const phone = document.getElementById('phone').value;
+                const address = document.getElementById('address').value;
+                
+                // Проверяем обязательные поля
+                if (!fullName || !login || !password || !address) {
+                    showError('Пожалуйста, заполните все обязательные поля');
+                    return;
+                }
+                
+                try {
+                    // Отправляем запрос на регистрацию
+                    const response = await fetch('/api/auth/register', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            fullName,
+                            login,
+                            password,
+                            email,
+                            phone,
+                            address
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        showError(data.message || 'Ошибка регистрации');
+                        return;
+                    }
+                    
+                    // Сохраняем токен и данные пользователя
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    
+                    showSuccess('Регистрация выполнена успешно!');
+                    
+                    // Перенаправляем на страницу клиента
+                    setTimeout(() => {
+                        window.location.href = '/client/dashboard';
+                    }, 1500);
+                } catch (error) {
+                    console.error('Ошибка регистрации:', error);
+                    showError('Ошибка сервера. Пожалуйста, попробуйте позже.');
+                }
+            });
+            
+            // Обработка отправки формы по Enter
+            registerForm.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    registerBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
